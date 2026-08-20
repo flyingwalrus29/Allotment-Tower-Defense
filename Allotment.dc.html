@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#FAF2DC" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin:0; padding:0; background:#FAF2DC; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  a { color:#8E4585; text-decoration:underline; }
+  a:hover { color:#7A5490; }
+  @keyframes wob { 0%{transform:rotate(-0.6deg)} 50%{transform:rotate(0.6deg)} 100%{transform:rotate(-0.6deg)} }
+  @keyframes rise { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#FAF2DC;color:#243B2A;font-family:'JetBrains Mono',monospace;display:flex;flex-direction:column;align-items:center;padding:18px 14px 40px">
+
+  <div style="width:100%;max-width:1120px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid #3E8E4F;padding-bottom:10px;margin-bottom:18px">
+    <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+      <div style="font-family:Newsreader,serif;font-size:34px;font-weight:600;letter-spacing:0.02em;line-height:1">ALLOTMENT</div>
+      <div style="font-family:Newsreader,serif;font-style:italic;font-size:15px;opacity:0.7">a tower defence for the determined gardener</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase">
+      <div>XP {{ xp }}</div>
+      <div style="opacity:0.5">·</div>
+      <div>{{ unlockedCount }}/10 crops</div>
+      <div style="opacity:0.5">·</div>
+      <div>{{ achCount }}/16 badges</div>
+      <button onClick="{{ toggleMute }}" style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;background:none;border:1.5px solid #243B2A;border-radius:4px;color:#243B2A;padding:4px 9px;cursor:pointer" style-hover="background:#243B2A;color:#FDF5E0">{{ muteLabel }}</button>
+    </div>
+  </div>
+
+  <sc-if value="{{ isMenu }}" hint-placeholder-val="{{ true }}">
+    <div style="width:100%;max-width:720px;animation:rise .4s ease">
+      <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:30px 32px">
+        <div style="font-family:Newsreader,serif;font-size:22px;line-height:1.5;max-width:52ch;margin-bottom:4px">Something is eating bed seven.</div>
+        <div style="font-family:Newsreader,serif;font-style:italic;font-size:16px;line-height:1.6;max-width:56ch;opacity:0.75">Plant your vegetables in the soil. Make the pests walk a long, unhappy road. Do not let them reach the shed.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:26px">
+          <button onClick="{{ goMaps }}" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;background:#3E8E4F;color:#FFFCF1;border:1.5px solid #2E6C3C;border-radius:4px;padding:12px 22px;cursor:pointer" style-hover="background:#4FA860;border-color:#3E8E4F">Tend the plots</button>
+          <sc-if value="{{ hasSave }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ resumeRun }}" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;background:none;color:#243B2A;border:1.5px solid #243B2A;border-radius:4px;padding:12px 22px;cursor:pointer" style-hover="background:#243B2A;color:#FDF5E0">Resume · {{ saveLabel }}</button>
+          </sc-if>
+          <button onClick="{{ goAch }}" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;background:none;color:#243B2A;border:1.5px solid #243B2A;border-radius:4px;padding:12px 22px;cursor:pointer" style-hover="background:#243B2A;color:#FDF5E0">Badges</button>
+          <button onClick="{{ goHelp }}" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;background:none;color:#243B2A;border:1.5px solid #243B2A;border-radius:4px;padding:12px 22px;cursor:pointer" style-hover="background:#243B2A;color:#FDF5E0">How to play</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px">
+        <sc-for list="{{ cropRoster }}" as="c" hint-placeholder-count="5">
+          <div style="border:1.5px solid #243B2A;border-radius:4px;padding:12px 13px 12px 15px;background:#FFFCF1;border-left:5px solid {{ c.color }}">
+            <div style="font-family:Newsreader,serif;font-size:17px;font-weight:600">{{ c.name }}</div>
+            <div style="font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.6;margin-top:3px">{{ c.status }}</div>
+            <div style="font-family:Newsreader,serif;font-style:italic;font-size:13px;line-height:1.45;margin-top:8px;opacity:0.8">{{ c.flavor }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHelp }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;max-width:680px;border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:28px 30px;animation:rise .3s ease">
+      <div style="font-family:Newsreader,serif;font-size:24px;font-weight:600;margin-bottom:14px">How to play</div>
+      <div style="display:flex;flex-direction:column;gap:11px;font-size:13px;line-height:1.65">
+        <div>Pick a crop from the left rail, then click any bare soil to plant it. Plants block movement, so the shape you plant is the maze the pests must walk.</div>
+        <div>You may wall the path off entirely. Pests that cannot find a route will stop being polite and eat the nearest plant instead.</div>
+        <div>Click a planted crop to upgrade it. At level two it specialises, and each specialisation opens two ultimates of its own — four per crop, and the fork decides which pair you get. Pull a plant up within five seconds and the whole outlay comes back.</div>
+        <div>Each plant also takes a targeting order: nearest the shed, furthest back, biggest, or nearest itself.</div>
+        <div>Cabbage whites and crows fly straight over your maze. Wasps ignore the shed entirely and eat plants instead. Marigolds are chewed first, which is the point of them.</div>
+        <div>Waves arrive on a timer. Sending one early pays a bonus in gold. Twenty leaks and the allotment is lost.</div>
+        <div>Badges are permanent and pay XP, which unlocks the stranger vegetables.</div>
+      </div>
+      <button onClick="{{ goMenu }}" style="margin-top:22px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;background:#243B2A;color:#FDF5E0;border:1.5px solid #243B2A;border-radius:4px;padding:10px 18px;cursor:pointer">Back</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isMaps }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;max-width:900px;animation:rise .3s ease">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div style="font-family:Newsreader,serif;font-size:24px;font-weight:600">The plots</div>
+        <button onClick="{{ goMenu }}" style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;background:none;border:1.5px solid #243B2A;border-radius:4px;color:#243B2A;padding:7px 14px;cursor:pointer">Back</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+        <sc-for list="{{ mapCards }}" as="m" hint-placeholder-count="5">
+          <div onClick="{{ m.onPick }}" style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;border-top:6px solid {{ m.color }};padding:14px 17px 16px;cursor:pointer;display:flex;flex-direction:column;gap:7px;min-height:170px" style-hover="background:#243B2A;color:#FDF5E0">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+              <div style="font-family:Newsreader,serif;font-size:20px;font-weight:600">{{ m.name }}</div>
+              <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.65">{{ m.tier }}</div>
+            </div>
+            <div style="font-family:Newsreader,serif;font-style:italic;font-size:14px;line-height:1.5;opacity:0.85">{{ m.blurb }}</div>
+            <div style="margin-top:auto;font-size:10.5px;letter-spacing:0.07em;text-transform:uppercase;opacity:0.7;border-top:1px solid currentColor;padding-top:8px">{{ m.footer }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isAch }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;max-width:900px;animation:rise .3s ease">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px">
+        <div style="font-family:Newsreader,serif;font-size:24px;font-weight:600">Badges</div>
+        <button onClick="{{ goMenu }}" style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;background:none;border:1.5px solid #243B2A;border-radius:4px;color:#243B2A;padding:7px 14px;cursor:pointer">Back</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px">
+        <sc-for list="{{ achCards }}" as="a" hint-placeholder-count="12">
+          <div style="border:1.5px solid #243B2A;border-radius:4px;background:{{ a.bg }};color:{{ a.fg }};padding:13px 14px">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
+              <div style="font-family:Newsreader,serif;font-size:16px;font-weight:600">{{ a.name }}</div>
+              <div style="font-size:10px;letter-spacing:0.08em">+{{ a.xp }}</div>
+            </div>
+            <div style="font-size:11.5px;line-height:1.5;margin-top:5px;opacity:0.8">{{ a.desc }}</div>
+            <div style="font-size:10px;letter-spacing:0.08em;text-transform:uppercase;margin-top:7px;opacity:0.65">{{ a.prog }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;max-width:560px;border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:28px 30px;animation:rise .3s ease">
+      <div style="font-family:Newsreader,serif;font-size:30px;font-weight:600;line-height:1.1">{{ statsTitle }}</div>
+      <div style="font-family:Newsreader,serif;font-style:italic;font-size:16px;opacity:0.8;margin-top:6px">{{ statsSub }}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#243B2A;border:1.5px solid #243B2A;border-radius:4px;margin-top:20px">
+        <sc-for list="{{ statRows }}" as="s" hint-placeholder-count="6">
+          <div style="background:#FFFCF1;padding:11px 13px">
+            <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">{{ s.k }}</div>
+            <div style="font-family:Newsreader,serif;font-size:22px;font-weight:600;margin-top:2px">{{ s.v }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasNewBadges }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:16px;border-left:3px solid #8E4585;padding:6px 0 6px 12px">
+          <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">Badges earned</div>
+          <div style="font-family:Newsreader,serif;font-size:16px;margin-top:3px">{{ newBadgeList }}</div>
+        </div>
+      </sc-if>
+      <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+        <button onClick="{{ goMaps }}" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;background:#243B2A;color:#FDF5E0;border:1.5px solid #243B2A;border-radius:4px;padding:11px 20px;cursor:pointer">Choose a plot</button>
+        <button onClick="{{ replayMap }}" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;background:none;color:#243B2A;border:1.5px solid #243B2A;border-radius:4px;padding:11px 20px;cursor:pointer">Try again</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ narrowGame }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;display:flex;flex-direction:column;gap:9px">
+
+      <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;overflow:hidden">
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;padding:8px 11px;border-bottom:1.5px solid rgba(36,59,42,0.35)">
+          <div><span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">Gold </span><span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:#B8871B">{{ gold }}</span></div>
+          <div><span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">Lives </span><span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:{{ livesColor }}">{{ lives }}</span></div>
+          <div><span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">Wave </span><span style="font-family:Newsreader,serif;font-size:19px;font-weight:600">{{ waveLabel }}</span></div>
+          <div style="margin-left:auto;font-family:Newsreader,serif;font-size:14px;opacity:0.7">{{ mapName }}</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;padding:9px">
+          <sc-for list="{{ palette }}" as="p" hint-placeholder-count="5">
+            <button onClick="{{ p.onPick }}" style="flex:1 1 148px;min-height:52px;text-align:left;font-family:'JetBrains Mono',monospace;background:{{ p.bg }};color:{{ p.fg }};border:1.5px solid #243B2A;border-radius:4px;border-left:5px solid {{ p.color }};padding:7px 9px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px">
+              <span style="display:flex;justify-content:space-between;align-items:baseline;gap:7px">
+                <span style="font-family:Newsreader,serif;font-size:14.5px;font-weight:600;line-height:1.15">{{ p.name }}</span>
+                <span style="font-size:10px;font-weight:700;opacity:0.75">{{ p.cost }}</span>
+              </span>
+              <span style="font-size:10px;line-height:1.35;opacity:0.78">{{ p.role }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:7px;padding:0 9px 9px;border-top:1px dashed rgba(36,59,42,0.3);padding-top:9px">
+            <div style="flex:1 1 100%;font-size:10px;letter-spacing:0.09em;text-transform:uppercase;opacity:0.6">Upgrade {{ selName }}</div>
+            <sc-for list="{{ selOptions }}" as="o" hint-placeholder-count="2">
+              <button onClick="{{ o.onPick }}" style="flex:1 1 150px;min-height:46px;text-align:left;font-family:'JetBrains Mono',monospace;background:{{ o.bg }};color:{{ o.fg }};border:1.5px solid #243B2A;border-radius:4px;padding:7px 9px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px">
+                <span style="display:flex;justify-content:space-between;align-items:baseline;gap:7px">
+                  <span style="font-family:Newsreader,serif;font-size:14.5px;font-weight:600;line-height:1.15">{{ o.label }}</span>
+                  <span style="font-size:10px;font-weight:700;opacity:0.75">{{ o.cost }}</span>
+                </span>
+                <span style="font-size:10px;line-height:1.35;opacity:0.78">{{ o.desc }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;line-height:0">
+        <canvas ref="{{ canvasRef }}" width="540" height="792" style="max-width:100%;max-height:66vh;width:auto;height:auto;display:block;margin:0 auto;cursor:crosshair;touch-action:manipulation"></canvas>
+      </div>
+
+      <div style="display:flex;gap:7px;align-items:stretch">
+        <button onClick="{{ callWave }}" style="flex:1 1 auto;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11.5px;letter-spacing:0.07em;text-transform:uppercase;background:#C9762F;color:#FFFCF1;border:1.5px solid #A85F22;border-radius:4px;padding:11px 10px;min-height:48px;cursor:pointer">{{ waveBtnLabel }}</button>
+        <button onClick="{{ togglePause }}" style="flex:0 0 auto;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;background:{{ pauseBg }};color:{{ pauseFg }};border:1.5px solid #243B2A;border-radius:4px;padding:11px 12px;min-height:48px;cursor:pointer">{{ pauseLabel }}</button>
+        <sc-for list="{{ speeds }}" as="s" hint-placeholder-count="3">
+          <button onClick="{{ s.onPick }}" style="flex:0 0 auto;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;background:{{ s.bg }};color:{{ s.fg }};border:1.5px solid #243B2A;border-radius:4px;padding:11px 11px;min-height:48px;cursor:pointer">{{ s.label }}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:11px 12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+            <div style="font-family:Newsreader,serif;font-size:18px;font-weight:600;color:{{ selColor }}">{{ selName }}</div>
+            <div style="font-size:10px;letter-spacing:0.09em;text-transform:uppercase;opacity:0.6">{{ selRank }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px">
+            <sc-for list="{{ selStats }}" as="s" hint-placeholder-count="6">
+              <div style="border:1px solid rgba(36,59,42,0.28);border-radius:3px;padding:5px 6px">
+                <div style="font-size:9px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.6">{{ s.k }}</div>
+                <div style="font-family:Newsreader,serif;font-size:15px;font-weight:600">{{ s.v }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:5px;margin-top:9px">
+            <sc-for list="{{ selPri }}" as="p" hint-placeholder-count="4">
+              <button onClick="{{ p.onPick }}" style="flex:1 1 0;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;background:{{ p.bg }};color:{{ p.fg }};border:1.5px solid #243B2A;border-radius:3px;padding:9px 2px;min-height:44px;cursor:pointer">{{ p.label }}</button>
+            </sc-for>
+          </div>
+          <div style="font-size:9.5px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.55;margin-top:5px">Shoots {{ selPriNote }}</div>
+          <div style="font-family:Newsreader,serif;font-style:italic;font-size:12.5px;line-height:1.45;margin-top:9px;opacity:0.85">{{ selFlavor }}</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ noSel }}" hint-placeholder-val="{{ true }}">
+        <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:11px 12px">
+          <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6;margin-bottom:5px">Coming up</div>
+          <div style="font-family:Newsreader,serif;font-size:14.5px;line-height:1.45">{{ nextWaveDesc }}</div>
+          <div style="font-family:Newsreader,serif;font-style:italic;font-size:13px;line-height:1.45;margin-top:8px;opacity:0.8">{{ ticker }}</div>
+        </div>
+        <button onClick="{{ quitRun }}" style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.09em;text-transform:uppercase;background:none;color:#243B2A;border:1.5px solid #243B2A;border-radius:4px;padding:10px;min-height:44px;cursor:pointer">Quit to menu</button>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ wideGame }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;max-width:1120px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
+
+      <div style="flex:0 0 216px;min-width:200px;display:flex;flex-direction:column;gap:9px">
+        <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:9px 11px">
+          <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">Plot</div>
+          <div style="font-family:Newsreader,serif;font-size:18px;font-weight:600;line-height:1.2">{{ mapName }}</div>
+        </div>
+        <sc-for list="{{ palette }}" as="p" hint-placeholder-count="5">
+          <button onClick="{{ p.onPick }}" onMouseEnter="{{ p.onHover }}" onMouseLeave="{{ clearHover }}" style="min-height:46px;text-align:left;font-family:'JetBrains Mono',monospace;background:{{ p.bg }};color:{{ p.fg }};border:1.5px solid #243B2A;border-radius:4px;border-left:5px solid {{ p.color }};padding:9px 11px 9px 13px;cursor:pointer;display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px">
+              <span style="font-family:Newsreader,serif;font-size:16px;font-weight:600">{{ p.name }}</span>
+              <span style="font-size:11px;font-weight:700">{{ p.cost }}</span>
+            </div>
+            <span style="font-size:10px;letter-spacing:0.05em;opacity:0.7">{{ p.role }}</span>
+          </button>
+        </sc-for>
+        <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:10px 11px;min-height:74px">
+          <div style="font-family:Newsreader,serif;font-style:italic;font-size:13px;line-height:1.5">{{ flavorText }}</div>
+        </div>
+      </div>
+
+      <div style="flex:1 1 420px;min-width:300px;display:flex;flex-direction:column;gap:9px">
+        <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:8px 11px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div><span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">Gold </span><span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:#B8871B">{{ gold }}</span></div>
+            <div><span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">Lives </span><span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:{{ livesColor }}">{{ lives }}</span></div>
+            <div><span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6">Wave </span><span style="font-family:Newsreader,serif;font-size:19px;font-weight:600">{{ waveLabel }}</span></div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button onClick="{{ togglePause }}" style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;background:{{ pauseBg }};color:{{ pauseFg }};border:1.5px solid #243B2A;border-radius:4px;padding:9px 12px;min-height:40px;cursor:pointer">{{ pauseLabel }}</button>
+            <sc-for list="{{ speeds }}" as="s" hint-placeholder-count="3">
+              <button onClick="{{ s.onPick }}" style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;background:{{ s.bg }};color:{{ s.fg }};border:1.5px solid #243B2A;border-radius:4px;padding:9px 12px;min-height:40px;cursor:pointer">{{ s.label }}</button>
+            </sc-for>
+            <button onClick="{{ quitRun }}" style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;background:none;color:#243B2A;border:1.5px solid #243B2A;border-radius:4px;padding:9px 12px;min-height:40px;cursor:pointer">Quit</button>
+          </div>
+        </div>
+
+        <div style="position:relative;border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;line-height:0">
+          <canvas ref="{{ canvasRef }}" width="792" height="540" style="max-width:100%;max-height:72vh;width:auto;height:auto;display:block;margin:0 auto;cursor:crosshair;touch-action:manipulation"></canvas>
+        </div>
+
+        <div style="display:flex;gap:9px;align-items:stretch;flex-wrap:wrap">
+          <button onClick="{{ callWave }}" style="flex:1 1 240px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:0.09em;text-transform:uppercase;background:#C9762F;color:#FFFCF1;border:1.5px solid #A85F22;border-radius:4px;padding:11px 14px;cursor:pointer" style-hover="background:#DE8938;border-color:#C9762F">{{ waveBtnLabel }}</button>
+          <div style="flex:1 1 240px;border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:8px 11px;display:flex;align-items:center">
+            <div style="font-family:Newsreader,serif;font-style:italic;font-size:13.5px;line-height:1.4">{{ ticker }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:0 0 232px;min-width:210px;display:flex;flex-direction:column;gap:9px">
+        <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+          <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:12px 13px">
+            <div style="font-family:Newsreader,serif;font-size:19px;font-weight:600;line-height:1.2;color:{{ selColor }}">{{ selName }}</div>
+            <div style="font-size:10px;letter-spacing:0.09em;text-transform:uppercase;opacity:0.6;margin-top:2px">{{ selRank }}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px">
+              <sc-for list="{{ selStats }}" as="s" hint-placeholder-count="6">
+                <div style="border:1px solid rgba(36,59,42,0.28);border-radius:3px;padding:5px 7px">
+                  <div style="font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.6">{{ s.k }}</div>
+                  <div style="font-family:Newsreader,serif;font-size:15px;font-weight:600">{{ s.v }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:4px;margin-top:10px">
+              <sc-for list="{{ selPri }}" as="p" hint-placeholder-count="4">
+                <button onClick="{{ p.onPick }}" style="flex:1 1 0;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;background:{{ p.bg }};color:{{ p.fg }};border:1.5px solid #243B2A;border-radius:3px;padding:7px 2px;min-height:34px;cursor:pointer">{{ p.label }}</button>
+              </sc-for>
+            </div>
+            <div style="font-size:9.5px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.55;margin-top:5px">Shoots {{ selPriNote }}</div>
+            <div style="font-family:Newsreader,serif;font-style:italic;font-size:12.5px;line-height:1.45;margin-top:10px;opacity:0.85">{{ selFlavor }}</div>
+          </div>
+          <sc-for list="{{ selOptions }}" as="o" hint-placeholder-count="2">
+            <button onClick="{{ o.onPick }}" style="text-align:left;font-family:'JetBrains Mono',monospace;background:{{ o.bg }};color:{{ o.fg }};border:1.5px solid #243B2A;border-radius:4px;padding:9px 11px;cursor:pointer">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
+                <span style="font-family:Newsreader,serif;font-size:15px;font-weight:600">{{ o.label }}</span>
+                <span style="font-size:11px;font-weight:700">{{ o.cost }}</span>
+              </div>
+              <div style="font-size:10.5px;line-height:1.45;margin-top:3px;opacity:0.78">{{ o.desc }}</div>
+            </button>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ noSel }}" hint-placeholder-val="{{ true }}">
+          <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:12px 13px">
+            <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6;margin-bottom:6px">Coming up</div>
+            <div style="font-family:Newsreader,serif;font-size:15px;line-height:1.5">{{ nextWaveDesc }}</div>
+          </div>
+          <div style="border:1.5px solid #243B2A;border-radius:4px;background:#FFFCF1;padding:12px 13px">
+            <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.6;margin-bottom:6px">Field notes</div>
+            <div style="font-family:Newsreader,serif;font-style:italic;font-size:13px;line-height:1.5">Click a planted crop to upgrade or sell it. Press Esc to deselect.</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+<template id="__bundler_thumbnail" data-bg-color="#FAF2DC">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#FAF2DC"></rect>
+    <rect x="120" y="360" width="960" height="90" rx="8" fill="#C9762F" opacity="0.35"></rect>
+    <circle cx="360" cy="260" r="62" fill="#5B8C3A"></circle>
+    <circle cx="600" cy="260" r="62" fill="#E07B2E"></circle>
+    <circle cx="840" cy="260" r="62" fill="#2FA98B"></circle>
+    <circle cx="480" cy="560" r="62" fill="#D4A62A"></circle>
+    <circle cx="720" cy="560" r="62" fill="#9B4A9E"></circle>
+    <rect x="120" y="120" width="960" height="8" fill="#3E8E4F"></rect>
+    <text x="600" y="705" font-family="Georgia, serif" font-size="86" font-weight="600" fill="#243B2A" text-anchor="middle">ALLOTMENT</text>
+  </svg>
+</template></x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;sellRefund&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0.7,&quot;min&quot;:0.3,&quot;max&quot;:1,&quot;step&quot;:0.05,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Balance&quot;},&quot;startLives&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:20,&quot;min&quot;:5,&quot;max&quot;:50,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Balance&quot;}}">
+class Component extends DCLogic {
+  static CELL = 36;
+  static COLS = 22;
+  static ROWS = 15;
+
+  static TOWERS = {
+    thistle: { name:'Thistle', role:'Single target · cheap', cost:20, dmg:9, range:2.7, rate:0.7, color:'#5B8C3A', glyph:'thorn',
+      flavor:'Aggressively pointy. Asks nothing of you and gives back very little, reliably.',
+      up2:{ name:'Thistle II', flavor:'Two years of neglect have made it larger and markedly less reasonable.', dmg:15, range:2.9, rate:0.62, cost:26 },
+      specs:[
+        { tint:'#3E6B22', key:'bramble', flavor:'Putting out runners in every direction. It regards the fence as a suggestion.', glyph:'barb', name:'Bramble', desc:'Long reach, shots pierce two pests.', cost:44, dmg:22, range:3.8, rate:0.66, pierce:2,
+          ults:[
+            { tint:'#2E5A18', key:'thornstorm', flavor:'A hedge with a grudge and a distribution network.', glyph:'thorn', name:'Thornstorm', desc:'Fires a spread of three spikes.', cost:110, dmg:26, range:3.6, rate:0.42, spread:3, pierce:2 },
+            { tint:'#4C7A2E', key:'briarcage', flavor:'Has grown across the path at chest height. Nobody consulted the pests.', glyph:'barb', name:'Briar Cage', desc:'Shots run through five pests and root them.', cost:110, dmg:34, range:4.2, rate:0.9, pierce:5, stun:0.5 }
+          ]},
+        { tint:'#8CB84A', key:'nettle', flavor:'Stings first, apologises never. You will not lean on this one twice.', glyph:'needle', name:'Nettle', desc:'Stings very fast, hurts a little less.', cost:44, dmg:17, range:2.9, rate:0.3,
+          ults:[
+            { tint:'#A8D45C', key:'nettlerash', flavor:'Brushed once, itching all week. The whole queue is scratching.', glyph:'needle', name:'Nettle Rash', desc:'Stings blindingly fast and leave a welt.', cost:110, dmg:24, range:3.1, rate:0.16, dot:12, dotT:2 },
+            { tint:'#6E7F3A', key:'ironthorn', flavor:'One thorn, sharpened all winter. Goes through a snail shell like post through a letterbox.', glyph:'spear', name:'Ironthorn', desc:'One enormous spike. Ignores armour.', cost:110, dmg:95, range:4.4, rate:1.5, pierceArmor:true }
+          ]}
+      ]},
+    pumpkin: { name:'Pumpkin Mortar', role:'Splash · slow reload', cost:55, dmg:24, range:3.2, rate:1.7, splash:1.05, color:'#E07B2E', glyph:'gourd',
+      flavor:'Lobs a gourd. The gourd is not returned. The allotment committee has questions.',
+      up2:{ name:'Mortar II', flavor:'Bigger gourds. The committee has escalated to a strongly worded letter.', dmg:38, splash:1.2, rate:1.6, cost:60 },
+      specs:[
+        { tint:'#F0A24E', key:'gourdshot', flavor:'Splits on impact and redecorates a wide area in orange.', glyph:'gourdwide', name:'Gourdshot', desc:'Much wider blast, softer centre.', cost:95, dmg:42, splash:1.9, rate:1.55,
+          ults:[
+            { tint:'#E6C24F', key:'harvestmoon', flavor:'Lobs something enormous and pale. Afterwards the pests stand very still, briefly.', glyph:'moon', name:'Harvest Moon', desc:'Vast blast that stuns everything hit.', cost:190, dmg:95, splash:2.5, rate:2.2, stun:0.8 },
+            { tint:'#F5B96B', key:'marrowrain', flavor:'Three at once, arcing gently. The committee has stopped writing letters.', glyph:'gourdwide', name:'Marrow Rain', desc:'Three gourds per shot, wide blasts.', cost:190, dmg:52, splash:1.8, rate:1.9, spread:3 }
+          ]},
+        { tint:'#B85A18', key:'squashfall', flavor:'Fires one dense marrow straight up. Physics handles the remainder.', glyph:'gourdheavy', name:'Squashfall', desc:'Heavier gourd, slower arc.', cost:95, dmg:78, splash:1.25, rate:2.1,
+          ults:[
+            { tint:'#C2601F', key:'shrapnel', flavor:'Bursts into seed. Next year this bed will be nothing but pumpkins, and that is a later problem.', glyph:'gourdseed', name:'Seed Shrapnel', desc:'Blast scatters six seeds outward.', cost:190, dmg:70, splash:1.6, rate:1.5, shrapnel:6 },
+            { tint:'#8C4410', key:'ironmarrow', flavor:'Left on the vine until November. It now has the density of a paving slab.', glyph:'gourdheavy', name:'Iron Marrow', desc:'One colossal gourd. Armour is irrelevant.', cost:190, dmg:190, splash:1.4, rate:2.6, pierceArmor:true }
+          ]}
+      ]},
+    mint: { name:'Mint Chiller', role:'Slows · low damage', cost:40, dmg:5, range:2.4, rate:0.9, slow:0.4, slowT:1.6, color:'#2FA98B', glyph:'shard', xp:100,
+      flavor:'Spreads without permission and chills everything nearby. Classic mint behaviour.',
+      up2:{ name:'Chiller II', flavor:'It has reached the paving slabs. There is no stopping it now.', dmg:8, slow:0.5, range:2.6, cost:48 },
+      specs:[
+        { tint:'#1E7F68', key:'peppermint', flavor:'Sharp enough to make your eyes water. Pests slow to a sulk.', glyph:'shardcross', name:'Peppermint', desc:'Bites deeper. Pests crawl.', cost:80, dmg:12, slow:0.68, slowT:2.2, range:2.6,
+          ults:[
+            { tint:'#6FC9DC', key:'deepfreeze', flavor:'Now and again a pest simply stops mid-step and has a long think about frost.', glyph:'flake', name:'Deep Freeze', desc:'Sometimes freezes a pest solid.', cost:165, dmg:18, slow:0.6, slowT:2.2, range:3.2, freeze:0.3 },
+            { tint:'#2A8FA8', key:'frostbite', flavor:'Chilled pests go brittle. The rest of the garden notices and takes advantage.', glyph:'sharddash', name:'Frostbite', desc:'Chilled pests take 50% more damage from every plant.', cost:165, dmg:16, slow:0.6, slowT:2.6, range:3.4, amp:1.5 }
+          ]},
+        { tint:'#57C2A6', key:'spearmint', flavor:'Sprawls loosely and chills everything within arm\'s reach, and then some.', glyph:'leaf', name:'Spearmint', desc:'Chills the whole cluster at once.', cost:80, dmg:10, slow:0.5, slowT:2, range:3.4, splash:1.1,
+          ults:[
+            { tint:'#8FDCC8', key:'coldsnap', flavor:'The temperature drops a foot off the ground and stays there.', glyph:'flake', name:'Cold Snap', desc:'Freezing cloud chills a huge area.', cost:165, dmg:22, slow:0.62, slowT:2.4, range:4.0, splash:1.7, freeze:0.15 },
+            { tint:'#149C7A', key:'sprawl', flavor:'It is in the lawn, the path and next door. Everything is faintly cold now.', glyph:'leaf', name:'Mint Sprawl', desc:'Ceaseless chill on everything in reach.', cost:165, dmg:20, slow:0.55, slowT:2.2, range:3.6, aura:true, auraRate:0.4 }
+          ]}
+      ]},
+    garlic: { name:'Garlic Bulb', role:'Poison over time', cost:50, dmg:4, range:2.5, rate:1.3, dot:9, dotT:3.5, color:'#D4A62A', glyph:'puff', xp:250,
+      flavor:'Nobody has ever asked for less garlic. The aphids are the first.',
+      up2:{ name:'Bulb II', flavor:'Second season in the same spot. The soil smells of it permanently.', dot:15, dotT:4, range:2.7, cost:56 },
+      specs:[
+        { tint:'#B8C24A', key:'wild', flavor:'Escaped into the hedge years ago. The reek now travels by rumour.', glyph:'puffwide', name:'Wild Garlic', desc:'The reek spreads to nearby pests.', cost:92, dot:18, dotT:4, range:3.1, spread:true,
+          ults:[
+            { tint:'#8C7A3A', key:'miasma', flavor:'Has stopped bothering to aim. It simply exists, and the air gets worse.', name:'Miasma', desc:'Stops shooting. Poisons everything in range, always.', cost:175, dot:30, dotT:2, range:3.4, aura:true },
+            { tint:'#CBD866', key:'ramsons', flavor:'A whole bank of it in flower. You can smell this from the car park.', glyph:'puffwide', name:'Ramsons', desc:'Vast reach, and the reek jumps twice.', cost:175, dot:26, dotT:5, range:4.2, spread:true, splash:1.3 }
+          ]},
+        { tint:'#6B5A2A', key:'black', flavor:'Fermented for weeks in the shed. Sticky, sweet and deeply unfair.', glyph:'puffdark', name:'Black Garlic', desc:'Fermented. Considerably worse for them.', cost:92, dot:34, dotT:4.5, range:2.8,
+          ults:[
+            { tint:'#E0BE4C', key:'clove', flavor:'Pests carry the smell back to their friends, then burst. Very efficient.', glyph:'puffdark', name:'Clove Bomb', desc:'Poisoned pests burst when they die.', cost:175, dot:38, dotT:4.5, range:3.0, deathBlast:55 },
+            { tint:'#4A3E18', key:'aioli', flavor:'Emulsified into something the shed cannot contain. Do not open the jar.', glyph:'puffdark', name:'Aioli', desc:'Appalling poison. Armour offers no help.', cost:175, dot:78, dotT:4, range:3.0, pierceArmor:true }
+          ]}
+      ]},
+    rhubarb: { name:'Rhubarb Coil', role:'Chain lightning', cost:80, dmg:20, range:3.0, rate:1.25, chain:3, color:'#9B4A9E', xp:500,
+      flavor:'Forced under a bucket in the dark until it developed opinions and a voltage.',
+      up2:{ name:'Coil II', flavor:'Second-year crown. Thicker stalks, shorter temper.', dmg:30, chain:4, range:3.2, cost:85 },
+      specs:[
+        { tint:'#B96EBB', key:'forked', flavor:'Several stalks now, each hunting for something to earth itself into.', name:'Forked Rhubarb', desc:'Leaps between six pests.', cost:140, dmg:32, chain:6, range:3.4,
+          ults:[
+            { tint:'#C77ACF', key:'thunderstalk', flavor:'Grows two feet a day and discharges into anything that moves near it.', name:'Thunder Stalk', desc:'Chains to nine with no falloff.', cost:240, dmg:60, chain:9, range:3.8, nofall:true },
+            { tint:'#9C5FD6', key:'earthreturn', flavor:'Everything it touches is briefly, politely, earthed.', name:'Earth Return', desc:'Chains to seven and stuns each one.', cost:240, dmg:44, chain:7, range:3.6, nofall:true, stun:0.4 }
+          ]},
+        { tint:'#7A2E7E', key:'charged', flavor:'One stalk, kept under a bucket far too long. Do not touch the leaves.', name:'Charged Rhubarb', desc:'Fewer leaps, far more spite.', cost:140, dmg:66, chain:3, range:3.2, rate:1.15,
+          ults:[
+            { tint:'#5E2E8A', key:'static', flavor:'The air around it hums. Aphids drift in and do not drift out.', name:'Static Field', desc:'Constant crackle. No aiming required.', cost:240, dmg:34, range:3.2, aura:true, auraRate:0.35 },
+            { tint:'#3D1A5C', key:'bucketbolt', flavor:'Eleven years under the same galvanised bucket. It has been saving up.', name:'Bucket Bolt', desc:'One bolt, two leaps, no survivors.', cost:240, dmg:210, chain:2, range:3.6, rate:1.6, nofall:true, pierceArmor:true }
+          ]}
+      ]},
+    marigold: { name:'Marigold', role:'Decoy · pays out', cost:25, dmg:5, range:2.0, rate:1.1, color:'#F2872B', glyph:'petal', plantHp:420, taunt:true, bounty:2,
+      flavor:'Planted for the aphids to bother instead of everything else. It takes this well.',
+      up2:{ name:'Marigold II', flavor:'Bushier, and now visibly enjoying the attention.', dmg:8, plantHp:620, bounty:3, cost:30 },
+      specs:[
+        { tint:'#FFB13B', key:'french', flavor:'Sold in trays of twelve for a pound. Somehow this is where the money comes from.', glyph:'petal', name:'French Marigold', desc:'Pays gold for every pest killed nearby.', cost:60, dmg:10, bounty:6, range:2.6, plantHp:620,
+          ults:[
+            { tint:'#FFD166', key:'coin', flavor:'The committee suspects a scheme. There is a scheme.', glyph:'petal', name:'Coin Marigold', desc:'Pays handsomely for kills in a wide radius.', cost:130, dmg:12, bounty:14, range:3.4, plantHp:700 },
+            { tint:'#E8A13C', key:'companion', flavor:'Everything planted beside it does better. Nobody knows why. Companion planting.', glyph:'petal', name:'Companion Bed', desc:'Pays out and hurries its neighbours along.', cost:130, dmg:12, bounty:7, range:3.0, plantHp:760, buff:0.82, buffRange:1.6 }
+          ]},
+        { tint:'#C96A18', key:'african', flavor:'Waist high and utterly unbothered. Pests queue up to have a go at it.', glyph:'petal', name:'African Marigold', desc:'Enormously tough. Soaks up the chewing.', cost:60, dmg:7, plantHp:1200, bounty:2, range:2.2,
+          ults:[
+            { tint:'#A65310', key:'hedgemari', flavor:'No longer a flower so much as a soft orange wall.', glyph:'petal', name:'Hedge Marigold', desc:'A wall of petals. Almost unchewable.', cost:130, dmg:9, plantHp:2600, bounty:3, range:2.4 },
+            { tint:'#D97A2B', key:'thorncollar', flavor:'Ringed with something sharp at ankle height. Bite it and find out.', glyph:'petal', name:'Thorn Collar', desc:'Tough, and it bites back at whatever chews it.', cost:130, dmg:11, plantHp:1700, bounty:4, range:2.4, spite:34 }
+          ]}
+      ]},
+    sunflower: { name:'Sunflower', role:'Support · no attack', cost:45, range:1.7, color:'#E8C34A', glyph:'seed', support:true, buff:0.82, xp:150,
+      flavor:'Does not fight. Stands there being encouraging, which turns out to be worth money.',
+      up2:{ name:'Sunflower II', flavor:'Head the size of a dinner plate. The encouragement is now audible.', buff:0.74, range:1.9, cost:50 },
+      specs:[
+        { tint:'#F5D76E', key:'giant', flavor:'Nine feet of stem and no self-doubt whatsoever.', glyph:'seed', name:'Giant Sunflower', desc:'Speeds up every plant in a wide circle.', cost:100, buff:0.66, range:2.6,
+          ults:[
+            { tint:'#FFE79A', key:'cathedral', flavor:'You can see it from the bus stop. Everything beneath it works faster out of respect.', glyph:'seed', name:'Cathedral Sunflower', desc:'A third off the reload of everything near it.', cost:200, buff:0.52, range:3.2 },
+            { tint:'#E8A93C', key:'heliotrope', flavor:'Turns to follow the sun and drags the whole bed round with it.', glyph:'seed', name:'Heliotrope', desc:'Neighbours reload faster and reach further.', cost:200, buff:0.66, range:3.0, buffRange:0.7 }
+          ]},
+        { tint:'#B99128', key:'seedhead', flavor:'Left to go over deliberately. The seed is the point.', glyph:'seed', name:'Seed Head', desc:'Pays gold at the end of every wave.', cost:100, buff:0.9, range:1.7, income:18,
+          ults:[
+            { tint:'#8C6E1A', key:'birdtable', flavor:'You are now running a small business for goldfinches.', glyph:'seed', name:'Bird Table', desc:'A generous income every wave.', cost:200, income:52, range:1.7, buff:0.95 },
+            { tint:'#D4B03C', key:'seedbank', flavor:'Half the seed goes in a tin for next year. Sensible, and lucrative.', glyph:'seed', name:'Seed Bank', desc:'Steady income and a real speed boost.', cost:200, income:30, range:2.6, buff:0.7 }
+          ]}
+      ]},
+    bindweed: { name:'Bindweed', role:'Roots pests in place', cost:60, dmg:6, range:2.6, rate:1.5, root:0.9, color:'#7FA8D9', glyph:'tendril', reqMap:'drystone',
+      flavor:'The worst thing in the allotment, finally pointed at somebody else.',
+      up2:{ name:'Bindweed II', flavor:'Under the shed, through the fence, into the neighbour\'s runner beans.', dmg:9, root:1.2, range:2.8, cost:64 },
+      specs:[
+        { tint:'#4E7FBF', key:'field', flavor:'Low, wide and everywhere at once. Trips whole groups.', glyph:'tendril', name:'Field Bindweed', desc:'Roots a whole cluster at a time.', cost:105, dmg:12, root:1.0, range:3.0, splash:1.3,
+          ults:[
+            { tint:'#2F5E9E', key:'strangle', flavor:'Not so much holding them as digesting them slowly.', glyph:'tendril', name:'Strangleweed', desc:'Roots the group and squeezes as it holds.', cost:185, dmg:18, root:1.5, range:3.2, splash:1.5, dot:26, dotT:3 },
+            { tint:'#8FBFEA', key:'convolvulus', flavor:'Flowering prettily over an area the size of a shed roof.', glyph:'tendril', name:'Convolvulus', desc:'Roots everything in a very wide circle.', cost:185, dmg:15, root:1.2, range:4.0, splash:2.1 }
+          ]},
+        { tint:'#A8C4E0', key:'hedge', flavor:'One long rope of it, thrown at a single unfortunate.', glyph:'tendril', name:'Hedge Bindweed', desc:'Holds one pest far longer.', cost:105, dmg:16, root:2.0, range:3.4,
+          ults:[
+            { tint:'#C6DCF0', key:'tanglefoot', flavor:'It has been sat there since May waiting for exactly one snail.', glyph:'tendril', name:'Tanglefoot', desc:'Roots a single pest for an age.', cost:185, dmg:24, root:3.2, range:3.8 },
+            { tint:'#6E8FB8', key:'deadmansrope', flavor:'Whatever it holds seems to give up before you finish it off.', glyph:'tendril', name:'Deadman\'s Rope', desc:'Held pests take half again as much damage.', cost:185, dmg:22, root:2.4, range:3.6, amp:1.5 }
+          ]}
+      ]},
+    beetroot: { name:'Beetroot', role:'Strips armour · bleeds', cost:65, dmg:14, range:2.8, rate:0.9, shred:3, color:'#8E2B52', glyph:'beet', xp:800,
+      flavor:'Comes out of the ground looking like a crime. Does considerably worse to armour.',
+      up2:{ name:'Beetroot II', flavor:'Left in a week longer. The stain is now permanent on everything.', dmg:22, shred:5, range:3.0, cost:70 },
+      specs:[
+        { tint:'#B03A66', key:'boltardy', flavor:'Never bolts, never yields, takes the shell off a snail like a tin opener.', glyph:'beet', name:'Boltardy', desc:'Strips armour off fast and keeps it off.', cost:110, dmg:26, shred:10, range:3.0,
+          ults:[
+            { tint:'#D14E7C', key:'ironstripper', flavor:'By the third hit there is nothing left to hit through.', glyph:'beet', name:'Ironstripper', desc:'Shears armour away and ignores what remains.', cost:195, dmg:44, shred:26, range:3.4, pierceArmor:true },
+            { tint:'#7A1F3E', key:'beetcannon', flavor:'Fires the whole root. The stain arrives before the beetroot does.', glyph:'beet', name:'Beet Cannon', desc:'Bursts on impact, stripping the whole group.', cost:195, dmg:52, shred:12, range:3.2, splash:1.5 }
+          ]},
+        { tint:'#E0A83C', key:'golden', flavor:'Sweeter, milder, and it will not stop the bleeding.', glyph:'beet', name:'Golden Beet', desc:'Wounds keep bleeding long after the hit.', cost:110, dmg:20, shred:4, dot:24, dotT:5, range:3.0,
+          ults:[
+            { tint:'#F0C868', key:'bleeder', flavor:'The trail behind them is not entirely beetroot.', glyph:'beet', name:'Bleeder', desc:'Terrible, lasting bleed on everything hit.', cost:195, dmg:30, shred:6, dot:62, dotT:5.5, range:3.4 },
+            { tint:'#C2452A', key:'chioggia', flavor:'Sliced through, it is all rings. Whatever it hits comes apart the same way.', glyph:'beet', name:'Chioggia', desc:'Bleeds them and softens them up for everyone.', cost:195, dmg:28, shred:8, dot:40, dotT:4.5, range:3.4, amp:1.45 }
+          ]}
+      ]},
+    runnerbean: { name:'Runner Bean', role:'Long range · one big hit', cost:70, dmg:58, range:5.2, rate:2.2, color:'#C03A2B', glyph:'bean', reqMap:'rockery',
+      flavor:'Up a cane, over the top, and down onto something a long way away.',
+      up2:{ name:'Runner Bean II', flavor:'Second cane lashed to the first. The reach is now faintly unreasonable.', dmg:92, range:5.6, cost:76 },
+      specs:[
+        { tint:'#8E1F14', key:'emperor', flavor:'Scarlet Emperor. Grown for shows, used here for assassinations.', glyph:'bean', name:'Scarlet Emperor', desc:'One appalling hit. Armour means nothing.', cost:120, dmg:180, range:6.0, rate:2.6, pierceArmor:true,
+          ults:[
+            { tint:'#6E140C', key:'beanstalk', flavor:'It has gone through the greenhouse roof. It can see the entire plot.', glyph:'bean', name:'Beanstalk', desc:'Hits anything, anywhere on the plot.', cost:210, dmg:230, range:5.6, rate:2.4, global:true, pierceArmor:true },
+            { tint:'#D4442E', key:'cannonbean', flavor:'The pod does not so much open as detonate.', glyph:'bean', name:'Cannon Bean', desc:'Enormous hit that bursts over the group.', cost:210, dmg:200, range:6.2, rate:2.8, splash:1.6, pierceArmor:true }
+          ]},
+        { tint:'#E06A4A', key:'climbing', flavor:'Sends one runner the length of the row and takes everything on it.', glyph:'bean', name:'Climbing Bean', desc:'Shots skewer four pests in a line.', cost:120, dmg:76, range:5.6, rate:1.9, pierce:4,
+          ults:[
+            { tint:'#F08A64', key:'lanerunner', flavor:'One shot, one row, eight regrets.', glyph:'bean', name:'Lane Runner', desc:'Runs straight through eight pests.', cost:210, dmg:96, range:6.4, rate:1.7, pierce:8 },
+            { tint:'#A8442E', key:'trellis', flavor:'Strung between two canes at shin height. Everyone trips.', glyph:'bean', name:'Trellis Shot', desc:'Skewers the line and leaves them crawling.', cost:210, dmg:88, range:6.0, rate:1.8, pierce:6, slow:0.55, slowT:2.4 }
+          ]}
+      ]}
+  };
+
+  static ORDER = ['thistle','marigold','pumpkin','mint','sunflower','garlic','bindweed','rhubarb','beetroot','runnerbean'];
+
+  static PESTS = {
+    aphid:   { name:'Aphid',      hp:16,  speed:1.95, armor:0, reward:4,  r:6,  color:'#7FBF3F' },
+    ant:     { name:'Ant',        hp:10,  speed:3.1,  armor:0, reward:2,  r:4,  color:'#5A4632' },
+    snail:   { name:'Snail',      hp:95,  speed:0.62, armor:5, reward:11, r:11, color:'#B5793C' },
+    slug:    { name:'Slug',       hp:58,  speed:1.0,  armor:1, reward:8,  r:9,  color:'#9B4A9E', splits:'slublet' },
+    slublet: { name:'Slublet',    hp:19,  speed:1.7,  armor:0, reward:2,  r:5,  color:'#B96EBB' },
+    white:   { name:'Cabbage White', hp:42, speed:1.45, armor:0, reward:9, r:9, color:'#F2EFE4', fly:true },
+    woodlouse:{ name:'Woodlouse', hp:64,  speed:0.9,  armor:3, reward:12, r:10, color:'#8A8F98', shield:70 },
+    wasp:    { name:'Wasp',       hp:52,  speed:2.0,  armor:1, reward:14, r:8,  color:'#E8C34A', fly:true, hunter:true, bite:26 },
+    crow:    { name:'Crow',       hp:130, speed:2.35, armor:2, reward:20, r:13, color:'#2A2A2E', fly:true, thief:45 },
+    hornlet: { name:'Hornlet',    hp:130, speed:1.5,  armor:2, reward:9,  r:8,  color:'#7FBF3F' },
+    giantsnail:{ name:'Giant Snail', hp:1500, speed:0.5, armor:13, reward:120, r:18, color:'#8A5A2B', mini:true, trail:true },
+    hornworm:{ name:'Hornworm',   hp:950, speed:1.0,  armor:4, reward:110, r:15, color:'#4E7F2A', mini:true, splits:'hornlet', splitN:3 },
+    rook:    { name:'Rook',       hp:760, speed:2.5,  armor:6, reward:95, r:16, color:'#1F1F24', mini:true, fly:true, thief:130 },
+    mole:    { name:'Mole',       hp:1150, speed:0.85, armor:15, reward:115, r:15, color:'#4A3A2A', mini:true, mole:true },
+    boss:    { name:'Boss',       hp:900, speed:0.55, armor:8, reward:130,r:16, color:'#4A3A2A', boss:true }
+  };
+
+  static BOSSES = ['Nigel, a Groundhog','The Wheelbarrow Vole','Auntie Caterpillar','Chief Pigeon','The Marrow That Walks','Doreen (badger)'];
+  static MINIS = [
+    { type:'giantsnail', name:'Gerald, a Very Large Snail' },
+    { type:'hornworm',   name:'The Hornworm' },
+    { type:'rook',       name:'A Rook, Unbudgeted' },
+    { type:'mole',       name:'The Mole' }
+  ];
+
+  static QUIPS = ['squelch','ouch','well, honestly','pop','oh bother','shrivelled','composted','not again','flat','disappointing'];
+
+  static MAPS = [
+    { id:'seedtray', name:'The Seed Tray', tier:'Starter', blurb:'A neat rectangle. Nothing has gone wrong here yet.', mult:1.0, waves:20, gold:120, req:null,
+      rocks:[[5,3],[5,4],[16,10],[16,11],[10,7],[11,7]] },
+    { id:'herb', name:'The Herb Spiral', tier:'Fork · left', blurb:'Built by a previous tenant with a vision. Bring patience.', mult:1.35, waves:20, gold:130, req:'seedtray',
+      rocks:[[7,2],[8,2],[9,2],[7,12],[8,12],[9,12],[13,5],[13,6],[13,7],[13,8],[13,9],[4,7],[5,7]] },
+    { id:'coldframe', name:'The Cold Frame', tier:'Fork · right', blurb:'Glass overhead, narrow ground. Pests arrive from two doors.', mult:1.35, waves:20, gold:130, req:'seedtray', twoLanes:true,
+      rocks:[[10,0],[10,1],[10,2],[10,12],[10,13],[10,14],[3,6],[3,7],[3,8],[18,6],[18,7],[18,8]] },
+    { id:'slabs', name:'The Slabs', tier:'Fork · centre', blurb:'Paved by a tenant who hated digging. You do not build the maze here — you choose which gaps to plug.', mult:1.4, waves:20, gold:130, req:'seedtray',
+      rocks:[[4,2],[5,2],[4,3],[5,3],[8,2],[9,2],[8,3],[9,3],[12,2],[13,2],[12,3],[13,3],[16,2],[17,2],[16,3],[17,3],
+             [4,6],[5,6],[4,7],[5,7],[8,6],[9,6],[8,7],[9,7],[12,6],[13,6],[12,7],[13,7],[16,6],[17,6],[16,7],[17,7],
+             [4,10],[5,10],[4,11],[5,11],[8,10],[9,10],[8,11],[9,11],[12,10],[13,10],[12,11],[13,11],[16,10],[17,10],[16,11],[17,11]] },
+    { id:'compost', name:'The Compost Heap', tier:'Hard', blurb:'Warm, fragrant, structurally unsound. Everything here is bigger.', mult:1.9, waves:20, gold:150, req:'herb|coldframe',
+      rocks:[[6,4],[7,4],[6,5],[15,9],[16,9],[15,10],[11,2],[11,3],[11,11],[11,12],[2,7],[19,7]] },
+    { id:'drystone', name:'The Dry Stone Wall', tier:'Mid', blurb:'Three walls, three doorways each. Leave one open and make them use it.', mult:1.6, waves:22, gold:145, req:'herb|coldframe|slabs',
+      rocks:[[6,0],[6,1],[6,3],[6,4],[6,5],[6,6],[6,8],[6,9],[6,10],[6,11],[6,13],[6,14],
+             [11,1],[11,2],[11,3],[11,4],[11,6],[11,7],[11,8],[11,9],[11,11],[11,12],[11,13],[11,14],
+             [16,0],[16,1],[16,2],[16,4],[16,5],[16,6],[16,7],[16,9],[16,10],[16,11],[16,12],[16,14]] },
+    { id:'rockery', name:'The Rockery', tier:'Very hard', blurb:'Somebody stacked half a quarry here. Everything walks a long, unhappy S.', mult:2.1, waves:24, gold:165, req:'compost|drystone',
+      rocks:[[7,0],[7,1],[7,2],[7,3],[7,4],[7,5],[7,6],[7,7],[7,8],[7,9],[7,10],
+             [13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11],[13,12],[13,13],[13,14],
+             [18,0],[18,1],[18,2],[18,3],[18,4],[18,5],[18,6],[18,7],[18,8],[18,9],[18,10],
+             [3,3],[3,11],[10,13]] },
+    { id:'waterbutt', name:'The Water Butt', tier:'Very hard', blurb:'A great cold mass in the middle of everything, and two ways round it.', mult:2.4, waves:25, gold:175, req:'rockery', twoLanes:true,
+      rocks:[[9,5],[10,5],[11,5],[12,5],[13,5],[9,6],[10,6],[11,6],[12,6],[13,6],[9,7],[10,7],[11,7],[12,7],[13,7],
+             [9,8],[10,8],[11,8],[12,8],[13,8],[9,9],[10,9],[11,9],[12,9],[13,9],
+             [4,2],[5,2],[4,3],[6,11],[6,12],[6,13],[6,14],[16,0],[16,1],[16,2],[17,12],[18,12],[18,11]] },
+    { id:'greenhouse', name:'The Greenhouse', tier:'Endless', blurb:'It never stops. Neither, apparently, do you.', mult:2.3, waves:999, gold:180, req:'compost|rockery',
+      rocks:[[8,6],[9,6],[12,8],[13,8],[4,3],[17,11]] }
+  ];
+
+  static ACHS = [
+    { id:'first',   name:'First Harvest',    xp:50,  desc:'Clear The Seed Tray.' },
+    { id:'squash',  name:'Squash Patrol',    xp:75,  desc:'Squash 500 pests in total.', goal:500, stat:'kills' },
+    { id:'clean',   name:'Not One Nibble',   xp:100, desc:'Clear a plot without losing a life.' },
+    { id:'quick',   name:'Before Elevenses', xp:100, desc:'Clear a plot in under eight minutes.' },
+    { id:'snails',  name:'Snail Mail',       xp:60,  desc:'Squash 100 snails.', goal:100, stat:'snail' },
+    { id:'slugs',   name:'Slug Fest',        xp:60,  desc:'Squash 50 slugs.', goal:50, stat:'slug' },
+    { id:'aphids',  name:'Aphid Apocalypse', xp:80,  desc:'Squash 1000 aphids.', goal:1000, stat:'aphid' },
+    { id:'bosses',  name:'Big Game',         xp:120, desc:'Bring down 20 bosses.', goal:20, stat:'boss' },
+    { id:'ult',     name:'Full Bloom',       xp:80,  desc:'Grow any crop to an ultimate.' },
+    { id:'master',  name:'Master Gardener',  xp:200, desc:'Clear all four numbered plots.' },
+    { id:'thrifty', name:'Thrifty',          xp:60,  desc:'Finish a plot holding 500 gold.' },
+    { id:'early',   name:'Early Bird',       xp:60,  desc:'Call 40 waves early.', goal:40, stat:'early' },
+    { id:'netting', name:'Netting Required', xp:90,  desc:'Swat 200 cabbage whites.', goal:200, stat:'white' },
+    { id:'minis',   name:'Ratepayer',        xp:140, desc:'See off 15 mini-bosses.', goal:15, stat:'mini' },
+    { id:'ants',    name:'Formication',      xp:70,  desc:'Squash 1500 ants.', goal:1500, stat:'ant' },
+    { id:'plots',   name:'Every Bed Turned', xp:260, desc:'Clear every plot except the greenhouse.' }
+  ];
+
+  state = { screen:'menu', v:0 };
+
+  // ---------- lifecycle ----------
+  installPWATags() {
+    const add = (tag, attrs, sel) => {
+      if (document.querySelector(sel)) return;
+      const el = document.createElement(tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      document.head.appendChild(el);
+    };
+    add('link', { rel: 'manifest', href: './manifest.webmanifest' }, 'link[rel="manifest"]');
+    add('link', { rel: 'apple-touch-icon', href: './icon-192.png' }, 'link[rel="apple-touch-icon"]');
+    add('meta', { name: 'theme-color', content: '#FAF2DC' }, 'meta[name="theme-color"]');
+    add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }, 'meta[name="apple-mobile-web-app-capable"]');
+  }
+
+  componentDidMount() {
+    try { this.installPWATags(); } catch (e) {}
+    this.save = this.loadSave();
+    this.sel = null; this.placing = null; this.hoverCell = null; this.flavor = '';
+    this.speed = 1; this.ticker = 'Plant something.';
+    this.shake = 0; this.splats = []; this.floaters = []; this.beams = [];
+    this.last = performance.now();
+    this._loop = (t) => { this.tick(t); this._raf = requestAnimationFrame(this._loop); };
+    this._raf = requestAnimationFrame(this._loop);
+    this._hud = setInterval(() => { if (this.state.screen === 'game') this.forceUpdate(); }, 90);
+    this._key = (e) => {
+      if (e.key === 'Escape') { this.sel = null; this.placing = null; this.forceUpdate(); }
+      if (e.key === ' ' && this.state.screen === 'game') { e.preventDefault(); this.callWave(); }
+      if ((e.key === 'p' || e.key === 'P') && this.state.screen === 'game') this.togglePause();
+    };
+    window.addEventListener('keydown', this._key);
+    this.narrow = window.innerWidth < 780;
+    this._resize = () => {
+      const n = window.innerWidth < 780;
+      if (n !== this.narrow) { this.narrow = n; this.forceUpdate(); }
+    };
+    window.addEventListener('resize', this._resize);
+    window.__allotment = this;
+    this.forceUpdate();
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this._raf); clearInterval(this._hud);
+    window.removeEventListener('keydown', this._key);
+    window.removeEventListener('resize', this._resize);
+  }
+
+  togglePause() {
+    if (!this.running) return;
+    this.paused = !this.paused;
+    this.ticker = this.paused ? 'Paused. Plant freely — nothing moves until you resume.' : 'Wave ' + this.wave + ' resumes.';
+    this.blip(this.paused ? 260 : 400, 0.08, 'sine', 0.04);
+    this.forceUpdate();
+  }
+
+  // ---------- persistence ----------
+  loadSave() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem('allotment.v1') || 'null'); } catch (e) {}
+    if (!s) s = {};
+    s.xp = s.xp || 0; s.ach = s.ach || {}; s.won = s.won || {}; s.best = s.best || {};
+    s.stats = Object.assign({ kills:0, aphid:0, ant:0, snail:0, slug:0, slublet:0, white:0, woodlouse:0, wasp:0, crow:0,
+      hornlet:0, giantsnail:0, hornworm:0, rook:0, mole:0, mini:0, boss:0, early:0 }, s.stats || {});
+    s.muted = !!s.muted; s.run = s.run || null;
+    return s;
+  }
+  persist() { try { localStorage.setItem('allotment.v1', JSON.stringify(this.save)); } catch (e) {} }
+  unlocked(k) {
+    const t = Component.TOWERS[k];
+    if (t.reqMap) return !!(this.save && this.save.won && this.save.won[t.reqMap]);
+    return !t.xp || this.save.xp >= t.xp;
+  }
+  lockLabel(k) {
+    const t = Component.TOWERS[k];
+    if (t.reqMap) { const m = Component.MAPS.find(x => x.id === t.reqMap); return 'Locked · clear ' + (m ? m.name : 'a later plot'); }
+    return 'Locked · ' + t.xp + ' XP';
+  }
+  lockNote(k) {
+    const t = Component.TOWERS[k];
+    if (t.reqMap) { const m = Component.MAPS.find(x => x.id === t.reqMap); return 'Clear ' + (m ? m.name : 'a later plot') + ' and this one is yours.'; }
+    return 'Earn ' + t.xp + ' XP to unlock this one.';
+  }
+
+  // ---------- audio ----------
+  blip(freq, dur, type, vol) {
+    if (this.save && this.save.muted) return;
+    try {
+      if (!this.actx) this.actx = new (window.AudioContext || window.webkitAudioContext)();
+      const a = this.actx, o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol == null ? 0.06 : vol, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+      o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // ---------- run setup ----------
+  startMap(id, restore) {
+    const M = Component.MAPS.find(m => m.id === id);
+    // phones held upright get the plot turned on its side: narrow and long, pests coming down
+    this.portrait = restore ? !!restore.portrait
+      : (window.innerWidth < 780 && window.innerHeight > window.innerWidth);
+    this.cols = this.portrait ? Component.ROWS : Component.COLS;
+    this.rows = this.portrait ? Component.COLS : Component.ROWS;
+    const C = this.cols;
+    this.map = M;
+    this.grid = new Uint8Array(this.cols * this.rows);
+    M.rocks.forEach(([x, y]) => {
+      const [ax, ay] = this.portrait ? [y, x] : [x, y];
+      this.grid[ay * C + ax] = 1;
+    });
+    this.entries = this.portrait
+      ? (M.twoLanes ? [[4, 0], [10, 0]] : [[7, 0]])
+      : (M.twoLanes ? [[0, 4], [0, 10]] : [[0, 7]]);
+    this.exit = this.portrait ? [7, this.rows - 1] : [this.cols - 1, 7];
+    this.towers = []; this.enemies = []; this.projs = []; this.beams = []; this.floaters = []; this.splats = []; this.slimes = [];
+    this.gold = M.gold; this.lives = 20; this.wave = 0; this.spawnQueue = []; this.spawnT = 0;
+    this.betweenT = 12; this.running = true; this.paused = false; this.won = false; this.runKills = 0; this.runStart = performance.now();
+    this.elapsed = 0; this.leaked = 0; this.sel = null; this.placing = null; this.newBadges = [];
+    if (restore) {
+      this.gold = restore.gold; this.lives = restore.lives; this.wave = restore.wave;
+      this.elapsed = restore.elapsed || 0; this.runKills = restore.kills || 0; this.leaked = restore.leaked || 0;
+      restore.towers.forEach(t => {
+        this.towers.push(Object.assign({ cd:0, angle:-Math.PI/2, hp:130, maxHp:130, kills:0, dealt:0, pri:0, born:-999 }, t));
+        this.grid[t.gy * C + t.gx] = 2;
+      });
+      this.towers.forEach(t => this.refreshHp(t));
+    }
+    this.buildField();
+    this.buildDecor();
+    this.setState({ screen:'game' });
+  }
+  snapshot() {
+    if (!this.map || !this.running) return;
+    this.save.run = { id:this.map.id, portrait:!!this.portrait, gold:this.gold, lives:this.lives, wave:this.wave, elapsed:this.elapsed,
+      kills:this.runKills, leaked:this.leaked,
+      towers:this.towers.map(t => ({ gx:t.gx, gy:t.gy, type:t.type, level:t.level, spec:t.spec, ult:t.ult, pri:t.pri || 0 })) };
+    this.persist();
+  }
+
+  // ---------- decoration (drawn once, deterministic per plot) ----------
+  buildDecor() {
+    const C = Component.CELL, COLS = this.cols, ROWS = this.rows;
+    let seed = 0;
+    for (let i = 0; i < this.map.id.length; i++) seed = (seed * 31 + this.map.id.charCodeAt(i)) % 100000;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const d = { tufts:[], pebbles:[], seedlings:[], furrows:[], beds:[] };
+
+    // raised beds: a few soft rectangles of worked soil
+    const bedCount = 3 + Math.floor(rnd() * 3);
+    for (let i = 0; i < bedCount; i++) {
+      const w = 3 + Math.floor(rnd() * 5), h = 2 + Math.floor(rnd() * 4);
+      d.beds.push({ x:Math.floor(rnd() * (COLS - w)), y:Math.floor(rnd() * (ROWS - h)), w, h });
+    }
+    // furrow lines inside beds
+    d.beds.forEach(b => {
+      for (let y = 0; y < b.h; y++) d.furrows.push({ x:b.x * C + 3, y:(b.y + y) * C + C / 2, w:b.w * C - 6, amp:1.6 + rnd() * 1.6, ph:rnd() * 6 });
+    });
+    for (let i = 0; i < 46; i++) d.tufts.push({ x:rnd() * COLS * C, y:rnd() * ROWS * C, s:0.7 + rnd() * 0.7, a:(rnd() - 0.5) * 0.5 });
+    for (let i = 0; i < 34; i++) d.pebbles.push({ x:rnd() * COLS * C, y:rnd() * ROWS * C, r:1 + rnd() * 2.2, a:rnd() * 3 });
+    for (let i = 0; i < 26; i++) d.seedlings.push({ x:rnd() * COLS * C, y:rnd() * ROWS * C, s:0.8 + rnd() * 0.8, flip:rnd() > 0.5 });
+    this.decor = d;
+  }
+  drawDecor(g) {
+    const C = Component.CELL, COLS = this.cols, ROWS = this.rows, d = this.decor;
+    if (!d) return;
+    // worked-soil beds
+    g.fillStyle = 'rgba(201,118,47,0.06)';
+    d.beds.forEach(b => g.fillRect(b.x * C, b.y * C, b.w * C, b.h * C));
+    // raked furrows
+    g.strokeStyle = 'rgba(201,118,47,0.22)'; g.lineWidth = 1;
+    d.furrows.forEach(f => {
+      g.beginPath();
+      for (let x = 0; x <= f.w; x += 6) g.lineTo(f.x + x, f.y + Math.sin(x / 11 + f.ph) * f.amp);
+      g.stroke();
+    });
+    // pebbles
+    d.pebbles.forEach(p => { g.fillStyle = 'rgba(36,59,42,0.13)'; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * 0.72, p.a, 0, 6.283); g.fill(); });
+    // grass tufts
+    g.strokeStyle = 'rgba(62,142,79,0.52)'; g.lineWidth = 1.2;
+    d.tufts.forEach(t => {
+      g.save(); g.translate(t.x, t.y); g.rotate(t.a); g.scale(t.s, t.s);
+      for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * 2.4, 0); g.quadraticCurveTo(i * 5, -4.5, i * 7.5, -8.5); g.stroke(); }
+      g.restore();
+    });
+    // volunteer seedlings: stem plus two leaves
+    g.strokeStyle = 'rgba(62,142,79,0.42)'; g.lineWidth = 1.1;
+    d.seedlings.forEach(s => {
+      g.save(); g.translate(s.x, s.y); g.scale(s.flip ? -s.s : s.s, s.s);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -7); g.stroke();
+      g.beginPath(); g.ellipse(-2.6, -7.4, 2.9, 1.5, -0.5, 0, 6.283); g.stroke();
+      g.beginPath(); g.ellipse(2.6, -6.2, 2.9, 1.5, 0.5, 0, 6.283); g.stroke();
+      g.restore();
+    });
+    // plank border around the plot
+    g.strokeStyle = 'rgba(201,118,47,0.45)'; g.lineWidth = 3;
+    g.strokeRect(1.5, 1.5, COLS * C - 3, ROWS * C - 3);
+    g.lineWidth = 1;
+    for (let x = 0; x < COLS * C; x += 54) {
+      g.beginPath(); g.moveTo(x, 1.5); g.lineTo(x, 6); g.stroke();
+      g.beginPath(); g.moveTo(x, ROWS * C - 6); g.lineTo(x, ROWS * C - 1.5); g.stroke();
+    }
+  }
+
+  // ---------- grid / flow field ----------
+  buildField() {
+    const C = this.cols, R = this.rows, N = C * R;
+    const dist = new Int32Array(N).fill(-1);
+    const q = [this.exit[1] * C + this.exit[0]];
+    dist[q[0]] = 0;
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h], x = i % C, y = (i / C) | 0, d = dist[i];
+      const nb = [[x+1,y],[x-1,y],[x,y+1],[x,y-1]];
+      for (const [nx, ny] of nb) {
+        if (nx < 0 || ny < 0 || nx >= C || ny >= R) continue;
+        const j = ny * C + nx;
+        if (dist[j] !== -1 || this.grid[j]) continue;
+        dist[j] = d + 1; q.push(j);
+      }
+    }
+    this.dist = dist;
+    this.blocked = this.entries.some(([x, y]) => dist[y * C + x] === -1);
+    this.routes = this.blocked ? [] : this.entries.map(e => this.traceRoute(e));
+  }
+  traceRoute(start) {
+    const COLS = this.cols, ROWS = this.rows, out = [];
+    let cx = start[0], cy = start[1], guard = 0;
+    out.push([cx, cy]);
+    while (guard++ < 600 && !(cx === this.exit[0] && cy === this.exit[1])) {
+      let bd = this.dist[cy * COLS + cx], nx = cx, ny = cy;
+      [[cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]].forEach(([ax, ay]) => {
+        if (ax < 0 || ay < 0 || ax >= COLS || ay >= ROWS) return;
+        const d = this.dist[ay * COLS + ax];
+        if (d >= 0 && d < bd) { bd = d; nx = ax; ny = ay; }
+      });
+      if (nx === cx && ny === cy) break;
+      cx = nx; cy = ny; out.push([cx, cy]);
+    }
+    return out;
+  }
+  cellFree(x, y) {
+    const C = this.cols, R = this.rows;
+    if (x < 0 || y < 0 || x >= C || y >= R) return false;
+    if (this.grid[y * C + x]) return false;
+    if (this.entries.some(([ex, ey]) => ex === x && ey === y)) return false;
+    if (x === this.exit[0] && y === this.exit[1]) return false;
+    return true;
+  }
+
+  // ---------- towers ----------
+  ultsFor(t) {
+    const D = Component.TOWERS[t.type];
+    return (t.spec != null && D.specs[t.spec] && D.specs[t.spec].ults) || [];
+  }
+  stats(t) {
+    const D = Component.TOWERS[t.type];
+    let s = Object.assign({}, D);
+    if (t.level >= 2) s = Object.assign(s, D.up2);
+    if (t.spec != null) s = Object.assign(s, D.specs[t.spec]);
+    const U = this.ultsFor(t);
+    if (t.ult != null && U[t.ult]) s = Object.assign(s, U[t.ult]);
+    s.baseName = D.name;
+    return s;
+  }
+  // stats with the neighbouring sunflowers (and companion beds) folded in
+  effStats(t) {
+    const s = this.stats(t);
+    let mul = 1, radd = 0;
+    (this.towers || []).forEach(o => {
+      if (o === t) return;
+      const os = this.stats(o);
+      if (!os.buff || os.buff >= 1) return;
+      if (Math.hypot(o.gx - t.gx, o.gy - t.gy) > (os.range || 1.7)) return;
+      mul = Math.min(mul, os.buff);
+      radd = Math.max(radd, os.buffRange || 0);
+    });
+    if (mul < 1) {
+      if (s.rate) s.rate *= mul;
+      if (s.auraRate) s.auraRate *= mul;
+      s.buffed = true;
+    }
+    if (radd) { s.range = (s.range || 0) + radd; s.buffed = true; }
+    return s;
+  }
+  refreshHp(t) {
+    const mx = this.effStats(t).plantHp || 130;
+    if (mx === t.maxHp) return;
+    const frac = t.maxHp ? t.hp / t.maxHp : 1;
+    t.maxHp = mx; t.hp = Math.max(1, Math.round(mx * frac));
+  }
+  towerLabel(t) {
+    const D = Component.TOWERS[t.type];
+    const U = this.ultsFor(t);
+    if (t.ult != null && U[t.ult]) return U[t.ult].name;
+    if (t.spec != null) return D.specs[t.spec].name;
+    if (t.level >= 2) return D.up2.name;
+    return D.name;
+  }
+  place(gx, gy) {
+    const key = this.placing; if (!key) return;
+    const D = Component.TOWERS[key];
+    if (!this.cellFree(gx, gy)) { this.blip(120, 0.08, 'square', 0.04); return; }
+    if (this.gold < D.cost) { this.ticker = 'Not enough gold for a ' + D.name + '.'; this.blip(120, 0.08, 'square', 0.04); return; }
+    this.gold -= D.cost;
+    const hp = D.plantHp || 130;
+    this.towers.push({ gx, gy, type:key, level:1, spec:null, ult:null, cd:0, angle:-Math.PI/2, hp, maxHp:hp, kills:0, dealt:0, pri:0, born:this.elapsed });
+    this.grid[gy * this.cols + gx] = 2;
+    this.buildField();
+    if (this.blocked) this.ticker = 'The path is sealed. They will chew through instead.';
+    this.blip(330, 0.09, 'triangle', 0.05);
+    this.forceUpdate();
+  }
+  spentOn(t) {
+    const D = Component.TOWERS[t.type];
+    const U = this.ultsFor(t);
+    let spent = D.cost;
+    if (t.level >= 2) spent += D.up2.cost;
+    if (t.spec != null) spent += D.specs[t.spec].cost;
+    if (t.ult != null && U[t.ult]) spent += U[t.ult].cost;
+    return spent;
+  }
+  // just planted it by mistake? the whole outlay comes back for a few seconds
+  refundRate(t) {
+    if (t.born != null && this.elapsed - t.born < 5) return 1;
+    return this.props.sellRefund != null ? this.props.sellRefund : 0.7;
+  }
+  sell(t) {
+    const spent = this.spentOn(t);
+    this.gold += Math.floor(spent * this.refundRate(t));
+    this.grid[t.gy * this.cols + t.gx] = 0;
+    this.towers = this.towers.filter(o => o !== t);
+    this.sel = null; this.buildField(); this.blip(200, 0.1, 'sine', 0.05); this.forceUpdate();
+  }
+
+  // ---------- waves ----------
+  waveComposition(n) {
+    const M = this.map, mult = M.mult, out = [];
+    const hpScale = Math.pow(1.19, n - 1) * mult;
+    const endless = M.waves > 900;
+    // in the greenhouse the newer horrors are held back until things are properly out of hand
+    const at = (w, ew) => n >= (endless ? ew : w);
+    if (n % 5 === 0) {
+      const count = 1 + Math.floor(n / 15);
+      out.push({ type:'boss', count, hpScale:hpScale * (1 + n * 0.05), gap:1.6, name:Component.BOSSES[((n / 5 | 0) - 1) % Component.BOSSES.length] });
+      out.push({ type:'aphid', count:6 + n, hpScale, gap:0.28 });
+      if (at(10, 26)) out.push({ type:'white', count:3 + Math.floor(n / 6), hpScale, gap:0.5 });
+    } else {
+      out.push({ type:'aphid', count:7 + n * 2, hpScale, gap:0.34 });
+      if (n >= 3) out.push({ type:'snail', count:2 + Math.floor(n / 2), hpScale, gap:0.75 });
+      if (at(4, 6)) out.push({ type:'ant', count:9 + n * 2, hpScale, gap:0.11 });
+      if (n >= 5) out.push({ type:'slug', count:2 + Math.floor(n / 3), hpScale, gap:0.6 });
+      if (at(6, 24)) out.push({ type:'white', count:2 + Math.floor(n / 4), hpScale, gap:0.55 });
+      if (at(8, 27)) out.push({ type:'woodlouse', count:2 + Math.floor(n / 4), hpScale, gap:0.8 });
+      if (at(11, 30) && n % 2 === 1) out.push({ type:'wasp', count:1 + Math.floor(n / 7), hpScale, gap:1.1 });
+      if (at(13, 33) && n % 3 === 1) out.push({ type:'crow', count:1 + Math.floor(n / 14), hpScale, gap:1.4 });
+      const fixed = [7, 11, 13, 17].indexOf(n);
+      if (fixed >= 0 || (n > 20 && n % 7 === 0)) {
+        const mi = Component.MINIS[fixed >= 0 ? fixed : ((n / 7 | 0) % 4)];
+        out.push({ type:mi.type, count:n > 27 ? 2 : 1, hpScale:hpScale * (1 + n * 0.03), gap:2.2, name:mi.name });
+      }
+    }
+    return out;
+  }
+  waveDesc(n) {
+    if (!this.map) return '';
+    if (n > this.map.waves) return 'Nothing. It is over. Well done.';
+    const c = this.waveComposition(n);
+    return c.map(g => (g.name || (Component.PESTS[g.type].name + (g.count > 1 ? 's' : ''))) + ' ×' + g.count).join(', ');
+  }
+  callWave() {
+    if (!this.running) return;
+    if (this.spawnQueue.length || this.enemies.length) { this.ticker = 'Wave ' + this.wave + ' is still out there.'; return; }
+    const bonus = Math.max(0, Math.floor(this.betweenT * 3));
+    if (this.wave > 0 && bonus > 0) {
+      this.gold += bonus; this.save.stats.early++;
+      this.float(this.exit[0] * Component.CELL, 40, '+' + bonus + 'g early', '#8E4585');
+    }
+    this.startWave();
+  }
+  startWave() {
+    this.wave++;
+    if (this.wave > this.map.waves) return this.finish(true);
+    const comp = this.waveComposition(this.wave);
+    this.spawnQueue = [];
+    comp.forEach(g => {
+      for (let i = 0; i < g.count; i++) this.spawnQueue.push({ type:g.type, hpScale:g.hpScale, gap:g.gap, name:g.name });
+    });
+    this.spawnT = 0;
+    this.betweenT = 0;
+    this.ticker = 'Wave ' + this.wave + ' — ' + this.waveDesc(this.wave);
+    this.blip(this.wave % 5 === 0 ? 140 : 420, 0.16, this.wave % 5 === 0 ? 'sawtooth' : 'triangle', 0.06);
+    this.snapshot();
+    this.forceUpdate();
+  }
+  spawn(s) {
+    const P = Component.PESTS[s.type], C = Component.CELL;
+    const e = this.entries[Math.floor(Math.random() * this.entries.length)];
+    const hp = Math.round(P.hp * (s.hpScale || 1));
+    this.enemies.push({
+      type:s.type, name:s.name || P.name, x:e[0] * C + C / 2, y:e[1] * C + C / 2,
+      hp, maxHp:hp, speed:P.speed, armor:Math.round(P.armor * (1 + (s.hpScale || 1) * 0.12)),
+      reward:Math.round(P.reward * (1 + (s.hpScale || 1) * 0.06)), r:P.r, boss:!!P.boss, mini:!!P.mini,
+      fly:!!P.fly, hunter:!!P.hunter, thief:P.thief || 0, mole:!!P.mole, trail:!!P.trail, bite:P.bite || 0,
+      shield:Math.round((P.shield || 0) * (s.hpScale || 1)), maxShield:Math.round((P.shield || 0) * (s.hpScale || 1)), shieldT:0,
+      moleT: P.mole ? 5 + Math.random() * 4 : 0,
+      slow:0, slowT:0, stunT:0, dots:[], amp:0, wob:Math.random() * 6.28, target:null
+    });
+  }
+
+  // ---------- combat ----------
+  hurt(e, dmg, opts) {
+    opts = opts || {};
+    let d = dmg * (e.amp > 0 ? e.amp : 1);
+    if (!opts.pierceArmor && !opts.poison) d = Math.max(1, d - e.armor);
+    if (e.shield > 0) {
+      const soak = Math.min(e.shield, d);
+      e.shield -= soak; d -= soak; e.shieldT = 2.2;
+      if (soak > 0) this.splats.push({ x:e.x, y:e.y, vx:0, vy:0, r:e.r * 0.9, t:0.16, c:'#B8C4CC' });
+    }
+    if (opts.src) opts.src.dealt = (opts.src.dealt || 0) + Math.max(0, Math.min(d, e.hp));
+    e.hp -= d;
+    if (e.hp <= 0 && !e.dead) this.kill(e, opts);
+  }
+  kill(e, opts) {
+    e.dead = true;
+    this.gold += e.reward;
+    // marigolds take a cut of anything that dies near them
+    let bounty = 0;
+    const CB = Component.CELL;
+    this.towers.forEach(t => {
+      const s = this.stats(t);
+      if (!s.bounty) return;
+      if (Math.hypot(t.gx * CB + CB / 2 - e.x, t.gy * CB + CB / 2 - e.y) <= s.range * CB) bounty += s.bounty;
+    });
+    if (bounty) {
+      this.gold += bounty;
+      if (Math.random() < 0.3) this.float(e.x, e.y, '+' + bounty + 'g', '#F2872B', 0.9, 11);
+    }
+    if (opts && opts.src) opts.src.kills = (opts.src.kills || 0) + 1;
+    this.runKills++;
+    this.save.stats.kills++;
+    if (this.save.stats[e.type] != null) this.save.stats[e.type]++;
+    const P = Component.PESTS[e.type];
+    if (e.boss) {
+      this.save.stats.boss++;
+      this.shake = 14;
+      for (let i = 0; i < 26; i++) this.splats.push({ x:e.x, y:e.y, vx:(Math.random()-0.5)*260, vy:(Math.random()-0.5)*260, r:2+Math.random()*5, t:1.1, c:'#8E4585' });
+      this.float(e.x, e.y, e.name + ' is finished', '#8E4585', 2.2, 19);
+      this.blip(90, 0.5, 'sawtooth', 0.1);
+    } else if (e.mini) {
+      this.save.stats.mini++;
+      this.shake = 9;
+      for (let i = 0; i < 16; i++) this.splats.push({ x:e.x, y:e.y, vx:(Math.random()-0.5)*190, vy:(Math.random()-0.5)*190, r:2+Math.random()*4, t:0.8, c:P.color });
+      this.float(e.x, e.y, e.name + ' is dealt with', '#8E4585', 1.9, 16);
+      this.blip(120, 0.36, 'sawtooth', 0.08);
+    } else {
+      if (Math.random() < 0.14) this.float(e.x, e.y, Component.QUIPS[Math.floor(Math.random() * Component.QUIPS.length)], '#243B2A');
+      for (let i = 0; i < 4; i++) this.splats.push({ x:e.x, y:e.y, vx:(Math.random()-0.5)*90, vy:(Math.random()-0.5)*90, r:1.5+Math.random()*2, t:0.5, c:P.color });
+      if (Math.random() < 0.25) this.blip(520 + Math.random() * 120, 0.05, 'triangle', 0.03);
+    }
+    if (opts && opts.deathBlast && e.poisoned) {
+      this.enemies.forEach(o => { if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.y - e.y) < 60) this.hurt(o, opts.deathBlast, { poison:true }); });
+      this.splats.push({ x:e.x, y:e.y, vx:0, vy:0, r:24, t:0.35, c:'#D4A62A' });
+    }
+    if (P.splits) {
+      const S = Component.PESTS[P.splits], scale = e.maxHp / P.hp;
+      for (let i = 0; i < (P.splitN || 2); i++) {
+        const hp = Math.round(S.hp * scale);
+        const n = P.splitN || 2, off = (i - (n - 1) / 2) * 11;
+        this.enemies.push({ type:P.splits, name:S.name, x:e.x + off, y:e.y + off * 0.4, hp, maxHp:hp, speed:S.speed,
+          armor:S.armor, reward:S.reward, r:S.r, fly:!!S.fly, hunter:!!S.hunter, thief:!!S.thief,
+          shield:S.shield || 0, maxShield:S.shield || 0, shieldT:0,
+          slow:0, slowT:0, stunT:0, dots:[], amp:0, wob:Math.random()*6.28 });
+      }
+    }
+  }
+  destroyTower(t, word) {
+    const C = Component.CELL;
+    this.grid[t.gy * this.cols + t.gx] = 0;
+    this.towers = this.towers.filter(o => o !== t);
+    if (this.sel === t) this.sel = null;
+    this.buildField();
+    this.float(t.gx * C + C / 2, t.gy * C + C / 2, word || 'eaten', '#C9762F', 1.4, 14);
+    this.blip(110, 0.25, 'sawtooth', 0.06);
+    this.enemies.forEach(o => { if (o.target === t) o.target = null; });
+  }
+  arrive(e) {
+    e.dead = true; e.leaked = true;
+    if (e.thief) {
+      const stolen = Math.min(this.gold, e.thief);
+      this.gold -= stolen;
+      this.float(e.x, e.y, stolen > 0 ? '−' + stolen + 'g pinched' : 'nothing left to pinch', '#C9762F', 1.7, 15);
+      this.blip(190, 0.24, 'sawtooth', 0.06);
+      return;
+    }
+    const cost = e.boss ? 5 : e.mini ? 3 : 1;
+    this.lives -= cost;
+    this.leaked++;
+    this.shake = Math.max(this.shake, 6);
+    this.float(e.x, e.y, '−' + cost, '#C9762F', 1.3, 16);
+    this.blip(150, 0.2, 'square', 0.05);
+    if (this.lives <= 0) this.finish(false);
+  }
+  float(x, y, text, color, life, size) {
+    this.floaters.push({ x, y, text, color:color || '#243B2A', t:life || 1.1, size:size || 12 });
+  }
+
+  fire(t, s, dt) {
+    const C = Component.CELL, tx = t.gx * C + C / 2, ty = t.gy * C + C / 2;
+    const rng = s.global ? 1e5 : s.range * C;
+    if (s.support && !s.dmg && !s.dot) return;
+    if (s.aura) {
+      t.cd -= dt;
+      if (t.cd > 0) return;
+      t.cd = s.auraRate || 0.5;
+      let hit = 0;
+      this.enemies.forEach(e => {
+        if (e.dead || Math.hypot(e.x - tx, e.y - ty) > rng) return;
+        hit++;
+        if (s.slow) { e.slow = Math.max(e.slow, s.slow); e.slowT = s.slowT || 1.5; }
+        if (s.dot) { this.applyDot(e, s, t); }
+        if (s.dmg) { this.hurt(e, s.dmg, { src:t }); this.beams.push({ x1:tx, y1:ty, x2:e.x, y2:e.y, t:0.12, c:s.tint || s.color || '#8E4585' }); }
+      });
+      if (hit) this.blip(s.dot ? 180 : 700, 0.04, 'sine', 0.015);
+      return;
+    }
+    t.cd -= dt;
+    if (t.cd > 0) return;
+    let best = null, bestD = 1e9;
+    const pri = t.pri || 0;
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const d = Math.hypot(e.x - tx, e.y - ty);
+      if (d > rng) continue;
+      const gy = Math.min(this.rows - 1, Math.max(0, (e.y / C) | 0)), gx = Math.min(this.cols - 1, Math.max(0, (e.x / C) | 0));
+      const key = this.dist[gy * this.cols + gx];
+      const along = key < 0 ? 9999 : key;
+      let score;
+      if (pri === 1) score = along * -100 + d;          // furthest from the shed
+      else if (pri === 2) score = -e.hp;                 // biggest first
+      else if (pri === 3) score = d;                     // nearest to this plant
+      else score = along * 100 + d;                      // closest to the shed
+      if (score < bestD) { bestD = score; best = e; }
+    }
+    if (!best) return;
+    t.cd = s.rate;
+    t.angle = Math.atan2(best.y - ty, best.x - tx);
+    if (s.chain) {
+      let cur = best, dmg = s.dmg, used = [best];
+      let px = tx, py = ty;
+      for (let i = 0; i < s.chain && cur; i++) {
+        this.beams.push({ x1:px, y1:py, x2:cur.x, y2:cur.y, t:0.16, c:s.tint || '#8E4585' });
+        this.hurt(cur, dmg, { src:t, pierceArmor:s.pierceArmor });
+        if (s.stun) cur.stunT = Math.max(cur.stunT, s.stun);
+        px = cur.x; py = cur.y;
+        if (!s.nofall) dmg *= 0.75;
+        let nx = null, nd = 1e9;
+        for (const e of this.enemies) {
+          if (e.dead || used.indexOf(e) >= 0) continue;
+          const d = Math.hypot(e.x - px, e.y - py);
+          if (d < 110 && d < nd) { nd = d; nx = e; }
+        }
+        cur = nx; if (cur) used.push(cur);
+      }
+      this.blip(760, 0.07, 'square', 0.03);
+      return;
+    }
+    const shots = s.spread || 1;
+    for (let i = 0; i < shots; i++) {
+      const a = t.angle + (shots > 1 ? (i - (shots - 1) / 2) * 0.22 : 0);
+      this.projs.push({ x:tx, y:ty, a, sp:s.splash ? 300 : 460, dmg:s.dmg, target:shots > 1 ? null : best, src:t,
+        splash:s.splash ? s.splash * C : 0, dot:s.dot, dotT:s.dotT, slow:s.slow, slowT:s.slowT,
+        pierce:s.pierce || 0, pierceArmor:s.pierceArmor, stun:s.stun || s.root, shrapnel:s.shrapnel, freeze:s.freeze, shred:s.shred,
+        amp:s.amp, spreadDot:s.spread === true, deathBlast:s.deathBlast, color:s.tint || s.color,
+        glyph:s.glyph || 'thorn', spin:Math.random() * 6.283, hitList:[], t:2.2 });
+    }
+    this.blip(s.splash ? 260 : 620, 0.045, s.splash ? 'sine' : 'triangle', 0.022);
+  }
+  applyDot(e, s, src) {
+    e.poisoned = true;
+    e.dots.push({ dps:s.dot / 1, t:s.dotT || 3, blast:s.deathBlast, src:src || null });
+    if (e.dots.length > 5) e.dots.shift();
+  }
+  impact(p, e) {
+    const opts = { pierceArmor:p.pierceArmor, deathBlast:p.deathBlast, src:p.src };
+    if (p.splash) {
+      this.splats.push({ x:p.x, y:p.y, vx:0, vy:0, r:p.splash * 0.9, t:0.3, c:'#C9762F' });
+      this.enemies.forEach(o => {
+        if (o.dead) return;
+        const d = Math.hypot(o.x - p.x, o.y - p.y);
+        if (d <= p.splash) {
+          if (p.shred) o.armor = Math.max(0, o.armor - p.shred);
+          if (p.dot) this.applyDot(o, { dot:p.dot, dotT:p.dotT, deathBlast:p.deathBlast }, p.src);
+          this.hurt(o, p.dmg * (1 - 0.35 * (d / p.splash)), opts);
+          if (p.stun) o.stunT = Math.max(o.stunT, p.stun);
+          if (p.slow) { o.slow = Math.max(o.slow, p.slow); o.slowT = p.slowT || 1.5; if (p.amp) o.amp = p.amp; }
+        }
+      });
+      if (p.shrapnel) {
+        for (let i = 0; i < p.shrapnel; i++) {
+          const a = (i / p.shrapnel) * 6.283;
+          this.projs.push({ x:p.x, y:p.y, a, sp:340, dmg:p.dmg * 0.32, target:null, splash:0, hitList:[], t:0.5, color:'#C9762F', glyph:'seed', spin:0 });
+        }
+      }
+      this.blip(170, 0.12, 'sine', 0.035);
+      return;
+    }
+    if (e) {
+      if (p.shred) e.armor = Math.max(0, e.armor - p.shred);
+      if (p.dot) { this.applyDot(e, { dot:p.dot, dotT:p.dotT, deathBlast:p.deathBlast }, p.src);
+        if (p.spreadDot) this.enemies.forEach(o => { if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.y - e.y) < 55) this.applyDot(o, { dot:p.dot * 0.6, dotT:p.dotT }, p.src); });
+      }
+      if (p.slow) { e.slow = Math.max(e.slow, p.slow); e.slowT = p.slowT || 1.5; if (p.amp) e.amp = p.amp; }
+      if (p.stun) e.stunT = Math.max(e.stunT, p.stun);
+      if (p.amp && !p.slow) { e.amp = p.amp; e.slowT = Math.max(e.slowT, p.stun || 1.5); }
+      if (p.freeze && Math.random() < p.freeze) e.stunT = Math.max(e.stunT, 1.4);
+      this.hurt(e, p.dmg, opts);
+    }
+  }
+
+  // ---------- main loop ----------
+  tick(now) {
+    let dt = (now - this.last) / 1000;
+    this.last = now;
+    if (dt > 0.1) dt = 0.1;
+    if (this.state.screen === 'game' && this.running && !this.paused) {
+      const steps = this.speed;
+      for (let i = 0; i < steps; i++) this.step(dt);
+      this.elapsed += dt * steps;
+    }
+    if (this.state.screen === 'game') this.draw();
+  }
+  step(dt) {
+    const C = Component.CELL, COLS = this.cols;
+
+    if (this.spawnQueue.length) {
+      this.spawnT -= dt;
+      if (this.spawnT <= 0) { const s = this.spawnQueue.shift(); this.spawn(s); this.spawnT = s.gap; }
+    } else if (!this.enemies.length && this.running) {
+      this.betweenT -= dt;
+      if (this.betweenT <= 0) this.startWave();
+    }
+
+    this.towers.forEach(t => { const s = this.effStats(t); t._buffed = !!s.buffed; this.fire(t, s, dt); });
+
+    // projectiles
+    this.projs = this.projs.filter(p => {
+      p.t -= dt; if (p.t <= 0) return false;
+      if (p.target && !p.target.dead) p.a = Math.atan2(p.target.y - p.y, p.target.x - p.x);
+      p.x += Math.cos(p.a) * p.sp * dt; p.y += Math.sin(p.a) * p.sp * dt;
+      if (p.spin != null) p.spin += dt * 7;
+      if (p.x < -20 || p.y < -20 || p.x > COLS * C + 20 || p.y > this.rows * C + 20) return false;
+      for (const e of this.enemies) {
+        if (e.dead || p.hitList.indexOf(e) >= 0) continue;
+        if (Math.hypot(e.x - p.x, e.y - p.y) <= e.r + 3) {
+          this.impact(p, e);
+          if (p.splash) return false;
+          p.hitList.push(e);
+          if (p.hitList.length > (p.pierce || 0)) return false;
+        }
+      }
+      return true;
+    });
+
+    this.beams = this.beams.filter(b => { b.t -= dt; return b.t > 0; });
+    this.splats = this.splats.filter(s => { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.9; s.vy *= 0.9; return s.t > 0; });
+    if (!this.slimes) this.slimes = [];
+    this.slimes = this.slimes.filter(s => { s.t -= dt; return s.t > 0; });
+    this.floaters = this.floaters.filter(f => { f.t -= dt; f.y -= 22 * dt; return f.t > 0; });
+    if (this.shake > 0) this.shake -= dt * 30;
+
+    // enemies
+    this.enemies.forEach(e => {
+      if (e.dead) return;
+      if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) { e.slow = 0; e.amp = 0; } }
+      if (e.stunT > 0) { e.stunT -= dt; }
+      if (e.dots.length) {
+        let lastSrc = null;
+        e.dots = e.dots.filter(d => {
+          d.t -= dt;
+          const amt = Math.max(0, Math.min(d.dps * dt, e.hp));
+          e.hp -= d.dps * dt;
+          if (d.src) { d.src.dealt = (d.src.dealt || 0) + amt; lastSrc = d.src; }
+          return d.t > 0;
+        });
+        if (e.hp <= 0) { this.kill(e, { src:lastSrc, deathBlast:(e.dots[0] && e.dots[0].blast) || null }); return; }
+      }
+      if (e.maxShield) {
+        if (e.shieldT > 0) e.shieldT -= dt;
+        else if (e.shield < e.maxShield) e.shield = Math.min(e.maxShield, e.shield + e.maxShield * 0.45 * dt);
+      }
+      if (e.trail) {
+        e.trailT = (e.trailT || 0) - dt;
+        if (e.trailT <= 0) { e.trailT = 0.3; this.slimes.push({ x:e.x, y:e.y, r:C * 0.55, t:10 }); }
+      }
+      if (e.mole && !e.didMole) {
+        e.moleT -= dt;
+        if (e.moleT <= 0) {
+          e.didMole = true;
+          let best = null, bd = 1e9;
+          this.towers.forEach(t => { const d = Math.hypot(t.gx * C + C / 2 - e.x, t.gy * C + C / 2 - e.y); if (d < bd) { bd = d; best = t; } });
+          if (best) { this.destroyTower(best, 'undermined'); this.shake = 12; }
+        }
+      }
+      if (e.stunT > 0) return;
+      let boost = 1;
+      for (const sl of this.slimes) { if (Math.hypot(sl.x - e.x, sl.y - e.y) < sl.r) { boost = 1.45; break; } }
+      const spd = e.speed * (1 - e.slow) * boost * C * dt;
+      const gx = Math.min(COLS - 1, Math.max(0, (e.x / C) | 0)), gy = Math.min(this.rows - 1, Math.max(0, (e.y / C) | 0));
+      const d0 = this.dist[gy * COLS + gx];
+
+      if (e.hunter || d0 === -1 || this.blocked) {
+        // chew through the nearest plant — marigolds are far more tempting than the rest
+        if (!e.target || e.target.hp <= 0 || this.towers.indexOf(e.target) < 0) {
+          let best = null, bd = 1e9;
+          this.towers.forEach(t => {
+            const taunt = this.stats(t).taunt ? 0.45 : 1;
+            const d = Math.hypot(t.gx * C + C / 2 - e.x, t.gy * C + C / 2 - e.y) * taunt;
+            if (d < bd) { bd = d; best = t; }
+          });
+          e.target = best;
+        }
+        if (e.target) {
+          const tx = e.target.gx * C + C / 2, ty = e.target.gy * C + C / 2, d = Math.hypot(tx - e.x, ty - e.y);
+          if (d > C * 0.62) { e.x += (tx - e.x) / d * spd; e.y += (ty - e.y) / d * spd; }
+          else {
+            const ts = this.stats(e.target);
+            e.target.hp -= (e.boss ? 55 : e.mini ? 34 : e.bite || 16) * dt;
+            e.target.flash = 0.15;
+            if (ts.spite) this.hurt(e, ts.spite * dt, { src:e.target, pierceArmor:true });
+            if (e.target && e.target.hp <= 0) this.destroyTower(e.target, 'eaten');
+          }
+          return;
+        }
+      }
+
+      if (e.fly) {
+        // over the top of everything, straight at the shed
+        const ex = this.exit[0] * C + C / 2, ey = this.exit[1] * C + C / 2;
+        const d = Math.hypot(ex - e.x, ey - e.y) || 1;
+        e.x += (ex - e.x) / d * spd; e.y += (ey - e.y) / d * spd;
+        e.wob += dt * 12;
+        if (d < C * 0.5) this.arrive(e);
+        return;
+      }
+
+      // follow flow field
+      let nx = gx, ny = gy, bestD = d0 === -1 ? 1e9 : d0;
+      [[gx+1,gy],[gx-1,gy],[gx,gy+1],[gx,gy-1]].forEach(([ax, ay]) => {
+        if (ax < 0 || ay < 0 || ax >= COLS || ay >= this.rows) return;
+        const d = this.dist[ay * COLS + ax];
+        if (d >= 0 && d < bestD) { bestD = d; nx = ax; ny = ay; }
+      });
+      const tx = nx * C + C / 2, ty = ny * C + C / 2;
+      const dd = Math.hypot(tx - e.x, ty - e.y) || 1;
+      e.x += (tx - e.x) / dd * spd; e.y += (ty - e.y) / dd * spd;
+      e.wob += dt * 9;
+
+      if (gx === this.exit[0] && gy === this.exit[1]) this.arrive(e);
+    });
+    this.enemies = this.enemies.filter(e => !e.dead);
+
+    if (!this.spawnQueue.length && !this.enemies.length && this.betweenT <= 0 && this.running) {
+      this.betweenT = 14;
+      let inc = 0;
+      this.towers.forEach(t => { const s = this.effStats(t); if (s.income) inc += s.income; });
+      if (inc) {
+        this.gold += inc;
+        this.float(this.cols * Component.CELL * 0.5, 34, '+' + inc + 'g of seed', '#E8C34A', 1.8, 15);
+      }
+      this.snapshot();
+    }
+  }
+
+  // ---------- finishing ----------
+  finish(won) {
+    if (!this.running) return;
+    this.running = false; this.won = won;
+    const s = this.save, mins = this.elapsed / 60;
+    const earned = [];
+    const grant = (id) => { if (!s.ach[id]) { s.ach[id] = true; const a = Component.ACHS.find(x => x.id === id); s.xp += a.xp; earned.push(a.name); } };
+    Component.ACHS.forEach(a => { if (a.stat && !s.ach[a.id] && s.stats[a.stat] >= a.goal) grant(a.id); });
+    if (this.towers.some(t => t.ult != null)) grant('ult');
+    if (won) {
+      s.won[this.map.id] = true;
+      s.xp += 100;
+      if (this.map.id === 'seedtray') grant('first');
+      if (this.leaked === 0) grant('clean');
+      if (mins < 8) grant('quick');
+      if (this.gold >= 500) grant('thrifty');
+      if (['seedtray','herb','coldframe','compost'].every(id => s.won[id])) grant('master');
+      if (['seedtray','herb','coldframe','slabs','drystone','compost','rockery','waterbutt'].every(id => s.won[id])) grant('plots');
+      this.blip(520, 0.3, 'triangle', 0.08);
+    } else {
+      this.blip(90, 0.7, 'sawtooth', 0.09);
+    }
+    const score = this.runKills * 10 + Math.max(0, this.lives) * 50 + this.gold + (won ? 1000 : 0);
+    if (!s.best[this.map.id] || score > s.best[this.map.id]) s.best[this.map.id] = score;
+    this.lastScore = score;
+    s.run = null;
+    this.newBadges = earned;
+    this.persist();
+    setTimeout(() => this.setState({ screen:'stats' }), 900);
+  }
+
+  // ---------- drawing ----------
+  draw() {
+    const cv = this.canvasRef && this.canvasRef.current;
+    if (!cv || !this.map) return;
+    const g = cv.getContext('2d'), C = Component.CELL, COLS = this.cols, ROWS = this.rows;
+    if (cv.width !== COLS * C || cv.height !== ROWS * C) { cv.width = COLS * C; cv.height = ROWS * C; }
+    g.save();
+    if (this.shake > 0) g.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+    g.fillStyle = '#FFFCF1'; g.fillRect(-20, -20, COLS * C + 40, ROWS * C + 40);
+    g.fillStyle = 'rgba(62,142,79,0.11)'; g.fillRect(0, 0, COLS * C, ROWS * C);
+
+    // soil hatching
+    g.strokeStyle = 'rgba(36,59,42,0.07)'; g.lineWidth = 1;
+    for (let i = -ROWS; i < COLS; i++) { g.beginPath(); g.moveTo(i * C, 0); g.lineTo(i * C + ROWS * C, ROWS * C); g.stroke(); }
+    this.drawDecor(g);
+    g.strokeStyle = 'rgba(36,59,42,0.1)';
+    for (let x = 0; x <= COLS; x++) { g.beginPath(); g.moveTo(x * C, 0); g.lineTo(x * C, ROWS * C); g.stroke(); }
+    for (let y = 0; y <= ROWS; y++) { g.beginPath(); g.moveTo(0, y * C); g.lineTo(COLS * C, y * C); g.stroke(); }
+
+    // rocks
+    g.fillStyle = 'rgba(36,59,42,0.82)';
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      if (this.grid[y * COLS + x] === 1) {
+        g.beginPath();
+        g.ellipse(x * C + C / 2, y * C + C / 2, C * 0.36, C * 0.3, 0.4, 0, 6.283);
+        g.fill();
+      }
+    }
+
+    // the trodden route: shaded corridor with drifting current toward the shed
+    if (this.routes && this.routes.length) {
+      this.routes.forEach(route => {
+        if (route.length < 2) return;
+        // shaded ground the pests will walk
+        g.fillStyle = 'rgba(201,118,47,0.13)';
+        route.forEach(([x, y]) => g.fillRect(x * C + 1, y * C + 1, C - 2, C - 2));
+        const pts = route.map(([x, y]) => [x * C + C / 2, y * C + C / 2]);
+        // soft trodden band
+        g.save();
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        g.strokeStyle = 'rgba(201,118,47,0.16)'; g.lineWidth = C * 0.62;
+        g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+        // drifting dashes show direction of travel
+        g.strokeStyle = 'rgba(201,118,47,0.62)'; g.lineWidth = 2.4;
+        g.setLineDash([9, 15]);
+        g.lineDashOffset = -((this.elapsed || 0) * 26) % 24;
+        g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+        g.restore();
+        // sparse arrowheads for absolute clarity
+        g.fillStyle = 'rgba(201,118,47,0.7)';
+        for (let i = 3; i < pts.length - 1; i += 6) {
+          const a = Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]);
+          g.save(); g.translate(pts[i][0], pts[i][1]); g.rotate(a);
+          g.beginPath(); g.moveTo(5, 0); g.lineTo(-3.5, -3.6); g.lineTo(-3.5, 3.6); g.closePath(); g.fill();
+          g.restore();
+        }
+      });
+    }
+
+    // entrance / exit
+    g.font = '600 10px "JetBrains Mono", monospace'; g.textAlign = 'center';
+    this.entries.forEach(([x, y]) => {
+      g.fillStyle = '#3E8E4F';
+      g.fillRect(x * C + 2, y * C + 2, C - 4, C - 4);
+      g.fillStyle = '#FFFCF1'; g.fillText('IN', x * C + C / 2, y * C + C / 2 + 4);
+    });
+    g.fillStyle = '#C9762F';
+    g.fillRect(this.exit[0] * C + 2, this.exit[1] * C + 2, C - 4, C - 4);
+    g.fillStyle = '#FFFCF1'; g.fillText('SHED', this.exit[0] * C + C / 2, this.exit[1] * C + C / 2 + 4);
+
+    // hover / placement preview
+    if (this.placing && this.hoverCell) {
+      const [hx, hy] = this.hoverCell, ok = this.cellFree(hx, hy) && this.gold >= Component.TOWERS[this.placing].cost;
+      const D = Component.TOWERS[this.placing];
+      g.globalAlpha = 0.35;
+      g.fillStyle = ok ? '#3E8E4F' : '#C9762F';
+      g.beginPath(); g.arc(hx * C + C / 2, hy * C + C / 2, D.range * C, 0, 6.283); g.fill();
+      g.globalAlpha = 1;
+      g.strokeStyle = ok ? '#243B2A' : '#C9762F'; g.lineWidth = 1.6;
+      g.strokeRect(hx * C + 3, hy * C + 3, C - 6, C - 6);
+    }
+    if (this.sel) {
+      const s = this.stats(this.sel);
+      g.globalAlpha = 0.16; g.fillStyle = '#243B2A';
+      g.beginPath(); g.arc(this.sel.gx * C + C / 2, this.sel.gy * C + C / 2, s.range * C, 0, 6.283); g.fill();
+      g.globalAlpha = 1;
+      g.strokeStyle = '#8E4585'; g.lineWidth = 2;
+      g.strokeRect(this.sel.gx * C + 2, this.sel.gy * C + 2, C - 4, C - 4);
+    }
+
+    // slime left by the giant snail: whatever crosses it hurries up
+    (this.slimes || []).forEach(sl => {
+      g.globalAlpha = Math.min(0.3, sl.t * 0.05);
+      g.fillStyle = '#9BC24A';
+      g.beginPath(); g.ellipse(sl.x, sl.y, sl.r, sl.r * 0.7, 0, 0, 6.283); g.fill();
+    });
+    g.globalAlpha = 1;
+
+    // towers
+    this.towers.forEach(t => this.drawTower(g, t));
+
+    // beams
+    g.lineWidth = 2;
+    this.beams.forEach(b => { g.globalAlpha = Math.min(1, b.t * 6); g.strokeStyle = b.c; g.beginPath(); g.moveTo(b.x1, b.y1); g.lineTo(b.x2, b.y2); g.stroke(); });
+    g.globalAlpha = 1;
+
+    // enemies
+    this.enemies.forEach(e => {
+      const P = Component.PESTS[e.type], bob = Math.sin(e.wob) * (e.boss ? 1.5 : 2);
+      g.lineWidth = 1.6; g.strokeStyle = '#243B2A';
+      g.fillStyle = e.stunT > 0 ? '#8ED8E8' : (e.slow > 0 ? '#6FBEDC' : P.color);
+      // wings first, behind the body
+      if (e.fly) {
+        const flap = Math.abs(Math.sin(e.wob * 1.6));
+        g.save(); g.globalAlpha = 0.75; g.fillStyle = e.type === 'crow' || e.type === 'rook' ? '#4A4A52' : '#FFFCF1';
+        for (const sgn of [-1, 1]) {
+          g.beginPath();
+          g.ellipse(e.x + sgn * e.r * 0.95, e.y + bob - e.r * 0.25, e.r * (0.85 + flap * 0.35), e.r * (0.32 + flap * 0.3), sgn * 0.5, 0, 6.283);
+          g.fill(); g.stroke();
+        }
+        g.restore();
+        g.fillStyle = e.stunT > 0 ? '#8ED8E8' : (e.slow > 0 ? '#6FBEDC' : P.color);
+      }
+      g.beginPath();
+      if (e.type === 'aphid' || e.type === 'slublet' || e.type === 'ant') g.arc(e.x, e.y + bob, e.r, 0, 6.283);
+      else if (e.type === 'snail' || e.type === 'giantsnail') { g.arc(e.x, e.y + bob, e.r, 0, 6.283); }
+      else if (e.type === 'mole') { g.ellipse(e.x, e.y + bob, e.r * 1.25, e.r * 0.7, 0, Math.PI, 0); }
+      else g.ellipse(e.x, e.y + bob, e.r * 1.3, e.r * 0.8, 0, 0, 6.283);
+      g.fill(); g.stroke();
+      if (e.type === 'snail' || e.type === 'giantsnail') { g.beginPath(); g.arc(e.x, e.y + bob, e.r * 0.5, 0, 4.2); g.stroke();
+        if (e.type === 'giantsnail') { g.beginPath(); g.arc(e.x, e.y + bob, e.r * 0.76, 0.6, 5); g.stroke(); } }
+      if (e.type === 'ant') { g.lineWidth = 1; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(e.x, e.y + bob); g.lineTo(e.x + i * e.r * 1.6, e.y + bob + e.r * 1.2); g.stroke(); } g.lineWidth = 1.6; }
+      if (e.type === 'hornworm' || e.type === 'hornlet') {
+        g.lineWidth = 1.2;
+        for (let i = -1; i <= 1; i++) { g.beginPath(); g.ellipse(e.x + i * e.r * 0.72, e.y + bob, e.r * 0.42, e.r * 0.66, 0, 0, 6.283); g.stroke(); }
+        g.lineWidth = 1.6;
+        if (e.type === 'hornworm') { g.beginPath(); g.moveTo(e.x - e.r * 1.2, e.y + bob - e.r * 0.5); g.lineTo(e.x - e.r * 1.6, e.y + bob - e.r * 1.2); g.stroke(); }
+      }
+      if (e.type === 'crow' || e.type === 'rook') {
+        g.fillStyle = '#E8C34A'; g.beginPath();
+        g.moveTo(e.x + e.r * 1.3, e.y + bob); g.lineTo(e.x + e.r * 2, e.y + bob - e.r * 0.18); g.lineTo(e.x + e.r * 1.3, e.y + bob + e.r * 0.28); g.closePath(); g.fill();
+      }
+      if (e.type === 'wasp') {
+        g.strokeStyle = '#243B2A'; g.lineWidth = 1.4;
+        for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(e.x + i * e.r * 0.5, e.y + bob - e.r * 0.62); g.lineTo(e.x + i * e.r * 0.5, e.y + bob + e.r * 0.62); g.stroke(); }
+        g.lineWidth = 1.6;
+      }
+      if (e.type === 'woodlouse') {
+        g.lineWidth = 1.1;
+        for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(e.x + i * e.r * 0.42, e.y + bob - e.r * 0.68); g.lineTo(e.x + i * e.r * 0.42, e.y + bob + e.r * 0.68); g.stroke(); }
+        g.lineWidth = 1.6;
+      }
+      if (e.type === 'mole') {
+        g.fillStyle = 'rgba(201,118,47,0.5)'; g.beginPath(); g.ellipse(e.x, e.y + bob + e.r * 0.2, e.r * 1.5, e.r * 0.42, 0, 0, 6.283); g.fill();
+        g.fillStyle = '#F2A0B0'; g.beginPath(); g.arc(e.x + e.r * 1.1, e.y + bob - e.r * 0.1, e.r * 0.22, 0, 6.283); g.fill();
+      }
+      if (e.shield > 0) {
+        g.save(); g.strokeStyle = '#B8C4CC'; g.lineWidth = 2; g.globalAlpha = 0.5 + 0.5 * (e.shield / (e.maxShield || 1));
+        g.beginPath(); g.arc(e.x, e.y + bob, e.r + 3.5, 0, 6.283); g.stroke(); g.restore();
+      }
+      if (e.dots.length) { g.fillStyle = 'rgba(212,166,42,0.95)'; g.beginPath(); g.arc(e.x + e.r * 0.7, e.y - e.r * 0.7 + bob, 2.4, 0, 6.283); g.fill(); }
+      if (e.hp < e.maxHp) {
+        g.fillStyle = 'rgba(36,59,42,0.2)'; g.fillRect(e.x - e.r, e.y - e.r - 7 + bob, e.r * 2, 3);
+        g.fillStyle = '#3E8E4F'; g.fillRect(e.x - e.r, e.y - e.r - 7 + bob, e.r * 2 * Math.max(0, e.hp / e.maxHp), 3);
+      }
+      if (e.boss || e.mini) {
+        g.fillStyle = '#243B2A'; g.font = '600 9px "JetBrains Mono", monospace'; g.textAlign = 'center';
+        g.fillText(e.name.toUpperCase(), e.x, e.y - e.r - 11 + bob);
+      }
+    });
+
+    // projectiles
+    this.projs.forEach(p => this.drawShot(g, p));
+    // splats
+    this.splats.forEach(s => { g.globalAlpha = Math.max(0, Math.min(0.7, s.t)); g.fillStyle = s.c; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill(); });
+    g.globalAlpha = 1;
+    // floaters
+    g.textAlign = 'center';
+    this.floaters.forEach(f => {
+      g.globalAlpha = Math.min(1, f.t);
+      g.fillStyle = f.color;
+      g.font = (f.size > 14 ? '600 ' : '') + f.size + 'px Newsreader, serif';
+      g.fillText(f.text, f.x, f.y);
+    });
+    g.globalAlpha = 1;
+
+    if (this.paused && this.running) {
+      g.fillStyle = 'rgba(239,232,216,0.55)'; g.fillRect(0, 0, COLS * C, ROWS * C);
+      g.fillStyle = '#243B2A'; g.textAlign = 'center';
+      g.font = '600 34px Newsreader, serif';
+      g.fillText('Paused', COLS * C / 2, ROWS * C / 2 - 4);
+      g.font = '11px "JetBrains Mono", monospace';
+      g.fillText('P OR THE BUTTON TO RESUME · PLANTING STILL WORKS', COLS * C / 2, ROWS * C / 2 + 20);
+    }
+    if (!this.running) {
+      g.fillStyle = 'rgba(239,232,216,0.88)'; g.fillRect(0, 0, COLS * C, ROWS * C);
+      g.fillStyle = '#243B2A'; g.textAlign = 'center';
+      g.font = '600 44px Newsreader, serif';
+      g.fillText(this.won ? 'The plot holds.' : 'The allotment is lost.', COLS * C / 2, ROWS * C / 2);
+    }
+    g.restore();
+  }
+
+  // ---------- tower rendering: every stage and variant has its own silhouette ----------
+  drawTower(g, t) {
+    const C = Component.CELL, s = this.stats(t), cx = t.gx * C + C / 2, cy = t.gy * C + C / 2;
+    const rank = 1 + (t.level >= 2 ? 1 : 0) + (t.spec != null ? 1 : 0) + (t.ult != null ? 1 : 0);
+    // four ultimates per crop: 0 and 3 have their own silhouette, 1 and 2 wear a mark over the spec shape
+    const u = t.ult != null ? (t.spec || 0) * 2 + t.ult : -1;
+    const R = C * (0.27 + rank * 0.022);
+    const body = s.tint || s.color;
+    if (t.flash > 0) { t.flash -= 0.016; g.fillStyle = 'rgba(201,118,47,0.3)'; g.fillRect(t.gx * C, t.gy * C, C, C); }
+
+    // aura wash sits under the plant
+    if (s.aura) { g.globalAlpha = 0.11; g.fillStyle = body; g.beginPath(); g.arc(cx, cy, s.range * C, 0, 6.283); g.fill(); g.globalAlpha = 1; }
+
+    // a rank-3+ plant sits in a pot; ultimates get a ring of soil
+    if (rank >= 3) {
+      g.fillStyle = 'rgba(201,118,47,0.3)'; g.beginPath(); g.arc(cx, cy, C * 0.44, 0, 6.283); g.fill();
+    }
+    if (rank === 4) {
+      g.save(); g.strokeStyle = body; g.lineWidth = 1.6; g.setLineDash([3, 3]);
+      g.lineDashOffset = -((this.elapsed || 0) * 14) % 12;
+      g.beginPath(); g.arc(cx, cy, C * 0.47, 0, 6.283); g.stroke(); g.restore();
+    }
+
+    g.save();
+    g.lineWidth = rank >= 3 ? 2.2 : 1.8; g.strokeStyle = '#243B2A'; g.fillStyle = body;
+    g.translate(cx, cy);
+
+    const star = (n, r1, r2, rot) => {
+      g.beginPath();
+      for (let i = 0; i < n * 2; i++) { const a = (rot || 0) + i * Math.PI / n, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      g.closePath(); g.fill(); g.stroke();
+    };
+    const leaf = (a, len, w) => {
+      g.save(); g.rotate(a);
+      g.beginPath(); g.ellipse(len * 0.55, 0, len * 0.55, w, 0, 0, 6.283); g.fill(); g.stroke();
+      g.restore();
+    };
+
+    if (t.type === 'thistle') {
+      if (u === 0) { star(3, R * 1.55, R * 0.5, -1.57); star(3, R * 1.15, R * 0.4, 1.57); }
+      else if (u === 3) { g.beginPath(); g.moveTo(0, -R * 1.7); g.lineTo(R * 0.62, R * 0.7); g.lineTo(-R * 0.62, R * 0.7); g.closePath(); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(-R, R * 0.7); g.lineTo(R, R * 0.7); g.stroke(); }
+      else if (t.spec === 0) { star(5, R * 1.35, R * 0.42, -1.57); for (let i = 0; i < 3; i++) leaf(-1.9 + i * 1.9, R * 1.1, R * 0.16); }
+      else if (t.spec === 1) { for (let i = 0; i < 7; i++) { g.save(); g.rotate(i * 0.9); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -R * 1.25); g.stroke(); g.restore(); } star(4, R * 0.62, R * 0.3, 0.4); }
+      else star(t.level >= 2 ? 6 : 4, R, R * 0.45, -1.57);
+    } else if (t.type === 'pumpkin') {
+      if (u === 0) { g.beginPath(); g.arc(0, 0, R * 1.3, 0, 6.283); g.fill(); g.stroke();
+        g.beginPath(); g.arc(0, 0, R * 0.8, 0.4, 4.2); g.stroke(); g.fillStyle = '#FFFCF1'; g.beginPath(); g.arc(-R*0.35, -R*0.35, R*0.28, 0, 6.283); g.fill(); }
+      else if (u === 3) { g.beginPath(); g.arc(0, 0, R * 1.05, 0, 6.283); g.fill(); g.stroke();
+        for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * 0.785); g.beginPath(); g.moveTo(0, -R * 1.15); g.lineTo(0, -R * 1.7); g.stroke(); g.restore(); } }
+      else if (t.spec === 0) { g.beginPath(); g.ellipse(0, 0, R * 1.35, R * 0.85, 0, 0, 6.283); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(-R, 0); g.lineTo(R, 0); g.stroke(); }
+      else if (t.spec === 1) { g.beginPath(); g.arc(0, R * 0.15, R * 1.15, 0, 6.283); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(0, -R * 1.1); g.lineTo(0, -R * 1.75); g.lineWidth = 3; g.stroke(); g.lineWidth = 2.2; }
+      else { g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.fill(); g.stroke();
+        if (t.level >= 2) { g.beginPath(); g.arc(0, 0, R * 0.55, 0, 6.283); g.stroke(); } }
+    } else if (t.type === 'mint') {
+      if (u === 0) { for (let i = 0; i < 6; i++) leaf(i * 1.047, R * 1.45, R * 0.3); g.beginPath(); g.arc(0, 0, R * 0.4, 0, 6.283); g.fillStyle = '#FFFCF1'; g.fill(); g.stroke(); }
+      else if (u === 3) { for (let i = 0; i < 4; i++) leaf(i * 1.57 + 0.4, R * 1.5, R * 0.42); g.beginPath(); star(6, R * 0.6, R * 0.25, 0); }
+      else if (t.spec === 0) { for (let i = 0; i < 3; i++) leaf(-1.57 + i * 1.05, R * 1.35, R * 0.4); }
+      else if (t.spec === 1) { for (let i = 0; i < 5; i++) leaf(i * 1.256 - 1.57, R * 1.25, R * 0.2); }
+      else { g.beginPath(); g.moveTo(0, -R); g.lineTo(R, 0); g.lineTo(0, R); g.lineTo(-R, 0); g.closePath(); g.fill(); g.stroke();
+        if (t.level >= 2) { g.beginPath(); g.moveTo(0, -R * 0.5); g.lineTo(R * 0.5, 0); g.lineTo(0, R * 0.5); g.lineTo(-R * 0.5, 0); g.closePath(); g.stroke(); } }
+    } else if (t.type === 'garlic') {
+      const bulb = (dx, r) => { g.beginPath(); g.ellipse(dx, 0, r * 0.8, r, 0, 0, 6.283); g.fill(); g.stroke(); };
+      if (u === 0) { bulb(0, R * 1.2); g.save(); g.globalAlpha = 0.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, R * (1.5 + i * 0.35), 0, 6.283); g.stroke(); } g.restore(); }
+      else if (u === 3) { bulb(0, R * 1.15); for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * 1.047); g.beginPath(); g.arc(0, -R * 1.5, R * 0.2, 0, 6.283); g.fill(); g.stroke(); g.restore(); } }
+      else if (t.spec === 0) { bulb(-R * 0.6, R * 0.8); bulb(R * 0.6, R * 0.8); bulb(0, R * 0.95); }
+      else if (t.spec === 1) { g.fillStyle = '#4A3E18'; bulb(0, R * 1.15); g.fillStyle = body; g.beginPath(); g.moveTo(0, -R * 1.1); g.lineTo(0, -R * 1.7); g.stroke(); }
+      else { bulb(0, R); if (t.level >= 2) { g.beginPath(); g.moveTo(-R * 0.5, R * 0.2); g.lineTo(R * 0.5, R * 0.2); g.stroke(); } }
+    } else if (t.type === 'rhubarb') {
+      const stalk = (dx, h) => { g.beginPath(); g.moveTo(dx - R * 0.35, R * 0.9); g.lineTo(dx, -h); g.lineTo(dx + R * 0.35, R * 0.9); g.closePath(); g.fill(); g.stroke(); };
+      if (u === 0) { stalk(-R * 0.7, R * 1.5); stalk(R * 0.7, R * 1.5); stalk(0, R * 2);
+        g.save(); g.strokeStyle = '#E6C24F'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-R, -R * 1.1); g.lineTo(0, -R * 1.9); g.lineTo(R, -R * 1.1); g.stroke(); g.restore(); }
+      else if (u === 3) { stalk(0, R * 1.6);
+        g.save(); g.globalAlpha = 0.85; g.strokeStyle = body; for (let i = 0; i < 6; i++) { const a = i * 1.047 + (this.elapsed || 0) * 2; g.beginPath(); g.moveTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9); g.lineTo(Math.cos(a) * R * 1.6, Math.sin(a) * R * 1.6); g.stroke(); } g.restore(); }
+      else if (t.spec === 0) { stalk(-R * 0.65, R * 1.35); stalk(R * 0.65, R * 1.35); }
+      else if (t.spec === 1) { stalk(0, R * 1.7); g.beginPath(); g.moveTo(-R * 0.7, -R * 0.4); g.lineTo(R * 0.7, -R * 0.4); g.stroke(); }
+      else { stalk(0, R * 1.25); if (t.level >= 2) { g.beginPath(); g.moveTo(-R * 0.6, 0); g.lineTo(R * 0.6, 0); g.stroke(); } }
+    } else if (t.type === 'marigold') {
+      const pom = (r) => { star(9, r, r * 0.6, -1.57); g.save(); g.fillStyle = '#8C4410'; g.beginPath(); g.arc(0, 0, r * 0.3, 0, 6.283); g.fill(); g.restore(); };
+      if (u === 0) { pom(R * 1.3); g.save(); g.fillStyle = '#FFFCF1'; g.beginPath(); g.arc(0, 0, R * 0.4, 0, 6.283); g.fill(); g.stroke(); g.restore(); }
+      else if (u === 3) { pom(R * 1.15); for (let i = 0; i < 10; i++) { g.save(); g.rotate(i * 0.628); g.beginPath(); g.moveTo(0, -R * 1.28); g.lineTo(0, -R * 1.72); g.stroke(); g.restore(); } }
+      else if (t.spec === 0) { pom(R * 0.9); g.save(); g.translate(R * 0.62, R * 0.34); pom(R * 0.66); g.restore(); }
+      else if (t.spec === 1) { pom(R * 1.45); }
+      else { pom(t.level >= 2 ? R * 1.08 : R * 0.88); }
+    } else if (t.type === 'sunflower') {
+      const face = (r, pet) => {
+        for (let i = 0; i < pet; i++) leaf(i * (6.283 / pet), r * 1.6, r * 0.3);
+        g.save(); g.fillStyle = '#5A4632'; g.beginPath(); g.arc(0, 0, r * 0.72, 0, 6.283); g.fill(); g.stroke(); g.restore();
+      };
+      if (u === 0) { face(R * 1.2, 15);
+        g.save(); g.globalAlpha = 0.45; g.strokeStyle = body; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, R * (1.95 + i * 0.28), 0, 6.283); g.stroke(); } g.restore(); }
+      else if (u === 3) { face(R * 1.0, 9);
+        g.save(); g.fillStyle = '#FFFCF1'; for (let i = 0; i < 7; i++) { const a = i * 0.897; g.beginPath(); g.arc(Math.cos(a) * R * 0.4, Math.sin(a) * R * 0.4, R * 0.11, 0, 6.283); g.fill(); } g.restore(); }
+      else if (t.spec === 0) { face(R * 1.22, 13); }
+      else if (t.spec === 1) { face(R * 0.92, 6);
+        g.save(); g.fillStyle = '#D4B03C'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(-R * 0.3 + i * R * 0.15, R * 0.1, R * 0.09, 0, 6.283); g.fill(); } g.restore(); }
+      else { face(t.level >= 2 ? R * 1.05 : R * 0.88, 10); }
+    } else if (t.type === 'bindweed') {
+      const coil = (turns, r, w) => { g.save(); g.strokeStyle = body; g.lineWidth = w; g.beginPath();
+        for (let i = 0; i <= 64; i++) { const a = i / 64 * turns * 6.283, rr = r * i / 64; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); g.restore(); };
+      const trumpet = (dx, dy, r) => { g.beginPath(); g.moveTo(dx, dy + r * 0.2); g.lineTo(dx - r, dy - r * 1.05); g.lineTo(dx + r, dy - r * 1.05); g.closePath(); g.fill(); g.stroke(); };
+      if (u === 0) { coil(2.6, R * 1.5, 2.4); trumpet(0, R * 0.3, R * 0.72); trumpet(-R * 0.95, -R * 0.45, R * 0.48); trumpet(R * 0.95, -R * 0.35, R * 0.44); }
+      else if (u === 3) { coil(3.1, R * 1.6, 2.6); trumpet(0, -R * 0.25, R * 0.95); }
+      else if (t.spec === 0) { coil(2.1, R * 1.35, 2); trumpet(R * 0.55, R * 0.3, R * 0.52); trumpet(-R * 0.6, R * 0.15, R * 0.48); }
+      else if (t.spec === 1) { coil(1.7, R * 1.2, 2); trumpet(0, 0, R * 0.8); }
+      else { coil(t.level >= 2 ? 1.7 : 1.3, R * 1.05, 1.8); trumpet(0, R * 0.1, R * 0.58); }
+    } else if (t.type === 'beetroot') {
+      const root = (r, leaves) => {
+        g.beginPath(); g.arc(0, R * 0.2, r, 0, 6.283); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(0, R * 0.2 + r * 0.95); g.lineTo(0, R * 0.2 + r * 1.85); g.stroke();
+        g.save(); g.strokeStyle = '#3E6B22'; g.lineWidth = 1.7;
+        for (let i = 0; i < leaves; i++) { const sp = (i - (leaves - 1) / 2) * 0.75;
+          g.beginPath(); g.moveTo(0, -r * 0.5); g.quadraticCurveTo(Math.sin(sp) * r * 1.1, -r * 1.5, Math.sin(sp) * r * 1.5, -r * 2); g.stroke(); }
+        g.restore();
+      };
+      if (u === 0) { root(R * 1.2, 5); g.save(); g.strokeStyle = '#FFFCF1'; g.lineWidth = 1.2;
+        g.beginPath(); g.arc(0, R * 0.2, R * 0.7, 0, 6.283); g.stroke(); g.beginPath(); g.arc(0, R * 0.2, R * 0.35, 0, 6.283); g.stroke(); g.restore(); }
+      else if (u === 3) { root(R * 1.15, 3); g.save(); g.fillStyle = '#F0C868';
+        for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-R * 0.4 + i * R * 0.4, R * 0.9, R * 0.13, 0, 6.283); g.fill(); } g.restore(); }
+      else if (t.spec === 0) { root(R * 1.1, 4); }
+      else if (t.spec === 1) { root(R * 0.95, 6); }
+      else { root(t.level >= 2 ? R * 1.0 : R * 0.82, 3); }
+    } else if (t.type === 'runnerbean') {
+      const cane = (dx, h) => { g.save(); g.strokeStyle = '#B08A50'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(dx, R * 0.95); g.lineTo(dx, -h); g.stroke(); g.restore(); };
+      const pod = (dx, dy, len, rot) => { g.save(); g.translate(dx, dy); g.rotate(rot); g.beginPath(); g.ellipse(0, 0, len, len * 0.3, 0, 0, 6.283); g.fill(); g.stroke(); g.restore(); };
+      const flower = (dx, dy, r) => { g.save(); g.fillStyle = '#C03A2B'; g.beginPath(); g.arc(dx, dy, r, 0, 6.283); g.fill(); g.stroke(); g.restore(); };
+      if (u === 0) { cane(-R * 0.5, R * 2.1); cane(R * 0.5, R * 1.9); pod(0, -R * 1.2, R * 0.9, -0.5); pod(R * 0.2, -R * 0.2, R * 0.8, 0.6); flower(-R * 0.5, -R * 1.9, R * 0.3); }
+      else if (u === 3) { cane(0, R * 1.9); pod(-R * 0.35, -R * 1.1, R * 1.1, 0.35); pod(R * 0.35, -R * 0.1, R * 1.1, -0.35); pod(0, R * 0.6, R * 0.9, 0.1); }
+      else if (t.spec === 0) { cane(0, R * 1.8); pod(R * 0.15, -R * 0.6, R * 1.15, 0.4); flower(-R * 0.25, -R * 1.6, R * 0.26); }
+      else if (t.spec === 1) { cane(-R * 0.45, R * 1.6); cane(R * 0.45, R * 1.6); pod(0, -R * 0.5, R * 0.95, 0.15); pod(0, R * 0.35, R * 0.8, -0.2); }
+      else { cane(0, t.level >= 2 ? R * 1.6 : R * 1.3); pod(R * 0.1, -R * 0.3, t.level >= 2 ? R * 0.9 : R * 0.7, 0.4); }
+    }
+    if (u === 1) {
+      g.save(); g.fillStyle = body; g.strokeStyle = '#243B2A'; g.lineWidth = 1.2;
+      for (let i = 0; i < 8; i++) { const a = i * 0.785 + (this.elapsed || 0) * 0.5;
+        g.beginPath(); g.arc(Math.cos(a) * R * 1.55, Math.sin(a) * R * 1.55, R * 0.16, 0, 6.283); g.fill(); g.stroke(); }
+      g.restore();
+    } else if (u === 2) {
+      g.save(); g.fillStyle = body; g.strokeStyle = '#243B2A'; g.lineWidth = 1.2;
+      for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * 1.256 - 1.57);
+        g.beginPath(); g.moveTo(0, -R * 1.38); g.lineTo(R * 0.23, -R * 1.78); g.lineTo(-R * 0.23, -R * 1.78); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+      g.restore();
+    }
+    g.restore();
+
+    // aiming shoot-line only for shooters
+    if (!s.aura) {
+      g.strokeStyle = 'rgba(36,59,42,0.55)'; g.lineWidth = rank >= 3 ? 2 : 1.5;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(t.angle) * R * 1.5, cy + Math.sin(t.angle) * R * 1.5); g.stroke();
+    }
+    // rank pips
+    g.fillStyle = rank === 4 ? '#B8871B' : '#243B2A';
+    for (let i = 0; i < rank; i++) g.fillRect(t.gx * C + 3 + i * 5, t.gy * C + C - 6, 3, 3);
+    if (t.hp < t.maxHp) { g.fillStyle = '#C9762F'; g.fillRect(t.gx * C + 3, t.gy * C + 3, (C - 6) * (t.hp / t.maxHp), 2); }
+    // a sunflower next door: small sun pip in the corner
+    if (t._buffed) { g.fillStyle = '#E8C34A'; g.beginPath(); g.arc(t.gx * C + C - 6, t.gy * C + C - 5, 2.6, 0, 6.283); g.fill(); }
+  }
+
+  // ---------- shots: each crop throws something recognisable ----------
+  drawShot(g, p) {
+    const c = p.color || '#243B2A', gl = p.glyph || 'thorn';
+    g.save();
+    g.translate(p.x, p.y);
+    g.fillStyle = c; g.strokeStyle = c; g.lineCap = 'round';
+
+    if (gl === 'thorn' || gl === 'barb' || gl === 'needle' || gl === 'spear') {
+      g.rotate(p.a);
+      // a streak behind, so fast shots read as fast
+      g.globalAlpha = 0.3; g.lineWidth = gl === 'spear' ? 3 : 1.6;
+      g.beginPath(); g.moveTo(-4, 0); g.lineTo(gl === 'needle' ? -13 : -9, 0); g.stroke();
+      g.globalAlpha = 1;
+      if (gl === 'needle') { g.lineWidth = 2; g.beginPath(); g.moveTo(-4, 0); g.lineTo(5, 0); g.stroke(); }
+      else if (gl === 'spear') {
+        g.lineWidth = 2.6; g.beginPath(); g.moveTo(-9, 0); g.lineTo(4, 0); g.stroke();
+        g.beginPath(); g.moveTo(12, 0); g.lineTo(2, -4.6); g.lineTo(2, 4.6); g.closePath(); g.fill();
+        g.strokeStyle = '#FFFCF1'; g.lineWidth = 1; g.beginPath(); g.moveTo(6, 0); g.lineTo(2, 0); g.stroke();
+      } else {
+        g.beginPath(); g.moveTo(6, 0); g.lineTo(-4, -2.7); g.lineTo(-4, 2.7); g.closePath(); g.fill();
+        if (gl === 'barb') { g.lineWidth = 1.3; g.beginPath(); g.moveTo(-1, -2); g.lineTo(-6, -5); g.moveTo(-1, 2); g.lineTo(-6, 5); g.stroke(); }
+      }
+    } else if (gl.indexOf('gourd') === 0 || gl === 'moon') {
+      g.rotate(p.spin || 0);
+      const w = gl === 'gourdwide' ? 7.5 : gl === 'gourdheavy' ? 6.5 : 5.4;
+      const h = gl === 'gourdwide' ? 4.4 : gl === 'gourdheavy' ? 6.5 : 5;
+      if (gl === 'moon') {
+        g.beginPath(); g.arc(0, 0, 6.4, 0, 6.283); g.fill();
+        g.fillStyle = '#FFFCF1'; g.beginPath(); g.arc(-2.4, -2.4, 3.4, 0, 6.283); g.fill();
+      } else {
+        g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, 6.283); g.fill();
+        g.strokeStyle = 'rgba(36,59,42,0.5)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(0, -h); g.lineTo(0, h); g.stroke();
+        g.strokeStyle = '#3E8E4F'; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(0, -h); g.lineTo(1.5, -h - 3.5); g.stroke();
+        if (gl === 'gourdseed') { g.fillStyle = '#FFFCF1'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-2 + i * 2, 1, 0.9, 0, 6.283); g.fill(); } }
+      }
+    } else if (gl === 'seed') {
+      g.rotate(p.a);
+      g.beginPath(); g.ellipse(0, 0, 2.6, 1.5, 0, 0, 6.283); g.fill();
+    } else if (gl === 'bean') {
+      g.rotate(p.a);
+      g.globalAlpha = 0.3; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-6, 0); g.lineTo(-16, 0); g.stroke(); g.globalAlpha = 1;
+      g.beginPath(); g.ellipse(0, 0, 7, 2.4, 0, 0, 6.283); g.fill();
+      g.strokeStyle = '#FFFCF1'; g.lineWidth = 1; g.beginPath(); g.moveTo(-3, 0); g.lineTo(4, 0); g.stroke();
+    } else if (gl === 'tendril') {
+      g.rotate(p.a);
+      g.lineWidth = 1.8; g.beginPath();
+      for (let i = 0; i <= 16; i++) { const x = -8 + i, y = Math.sin(i * 0.8 + (p.spin || 0)) * 3.2; g.lineTo(x, y); }
+      g.stroke();
+      g.beginPath(); g.arc(8, 0, 2.2, 0, 6.283); g.fill();
+    } else if (gl === 'beet') {
+      g.rotate(p.spin || 0);
+      g.beginPath(); g.arc(0, 0, 5, 0, 6.283); g.fill();
+      g.strokeStyle = '#FFFCF1'; g.lineWidth = 0.9;
+      g.beginPath(); g.arc(0, 0, 3, 0, 6.283); g.stroke();
+      g.strokeStyle = '#3E6B22'; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(0, -4.5); g.lineTo(1.6, -8); g.stroke();
+    } else if (gl === 'petal') {
+      g.rotate(p.spin || 0);
+      for (let i = 0; i < 5; i++) { const a = i * 1.256; g.beginPath(); g.ellipse(Math.cos(a) * 3, Math.sin(a) * 3, 2.6, 1.6, a, 0, 6.283); g.fill(); }
+      g.save(); g.fillStyle = '#8C4410'; g.beginPath(); g.arc(0, 0, 1.5, 0, 6.283); g.fill(); g.restore();
+    } else if (gl.indexOf('shard') === 0 || gl === 'flake' || gl === 'leaf') {
+      g.rotate(gl === 'leaf' ? p.a : (p.spin || 0) * 0.4);
+      if (gl === 'leaf') {
+        g.beginPath(); g.ellipse(0, 0, 6.2, 2.8, 0, 0, 6.283); g.fill();
+        g.strokeStyle = 'rgba(255,252,241,0.8)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(-5, 0); g.lineTo(5, 0); g.stroke();
+      } else if (gl === 'flake') {
+        g.lineWidth = 1.7;
+        for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * 1.047); g.beginPath(); g.moveTo(0, -6); g.lineTo(0, 6); g.stroke(); g.restore(); }
+        g.beginPath(); g.arc(0, 0, 1.8, 0, 6.283); g.fill();
+      } else {
+        g.beginPath(); g.moveTo(0, -5); g.lineTo(3.2, 0); g.lineTo(0, 5); g.lineTo(-3.2, 0); g.closePath(); g.fill();
+        if (gl === 'shardcross') { g.lineWidth = 1.5; g.beginPath(); g.moveTo(-5.5, 0); g.lineTo(5.5, 0); g.stroke(); }
+        if (gl === 'sharddash') { g.globalAlpha = 0.35; g.lineWidth = 1.4; g.save(); g.rotate(p.a - (p.spin || 0) * 0.4);
+          g.beginPath(); g.moveTo(-5, 0); g.lineTo(-12, 0); g.stroke(); g.restore(); g.globalAlpha = 1; }
+      }
+    } else {
+      // garlic reek: a drifting puff of three
+      const dark = gl === 'puffdark', wide = gl === 'puffwide';
+      g.globalAlpha = dark ? 0.95 : 0.8;
+      const r = wide ? 3.4 : 2.8, sp = wide ? 3.6 : 2.6;
+      for (let i = 0; i < 3; i++) {
+        const a = (p.spin || 0) + i * 2.094;
+        g.beginPath(); g.arc(Math.cos(a) * sp, Math.sin(a) * sp, r, 0, 6.283); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    g.restore();
+  }
+
+  // ---------- input ----------
+  canvasXY(ev) {
+    const cv = this.canvasRef.current, r = cv.getBoundingClientRect();
+    const t = ev.touches && ev.touches[0];
+    const cx = (t ? t.clientX : ev.clientX) - r.left, cy = (t ? t.clientY : ev.clientY) - r.top;
+    const s = this.cols * Component.CELL / r.width;
+    return [cx * s, cy * s];
+  }
+  onMove = (ev) => {
+    if (!this.canvasRef.current) return;
+    const [x, y] = this.canvasXY(ev);
+    this.hoverCell = [(x / Component.CELL) | 0, (y / Component.CELL) | 0];
+  };
+  onClick = (ev) => {
+    if (!this.canvasRef.current || !this.map) return;
+    const [x, y] = this.canvasXY(ev);
+    const gx = (x / Component.CELL) | 0, gy = (y / Component.CELL) | 0;
+    this.hoverCell = [gx, gy];
+    const t = this.towers.find(o => o.gx === gx && o.gy === gy);
+    if (t) { this.sel = t; this.placing = null; }
+    else if (this.placing) this.place(gx, gy);
+    else this.sel = null;
+    this.forceUpdate();
+  };
+
+  // ---------- upgrade options ----------
+  optionsFor(t) {
+    const D = Component.TOWERS[t.type], out = [];
+    const buy = (cost, fn) => () => {
+      if (this.gold < cost) { this.ticker = 'You cannot afford that.'; this.blip(120, 0.08, 'square', 0.04); this.forceUpdate(); return; }
+      this.gold -= cost; fn(); this.blip(560, 0.12, 'triangle', 0.05); this.snapshot(); this.forceUpdate();
+    };
+    if (t.level < 2) out.push({ key:'up', label:D.up2.name, cost:D.up2.cost, desc:'A sturdier specimen. Better in every way.', onPick:buy(D.up2.cost, () => { t.level = 2; this.refreshHp(t); }) });
+    else if (t.spec == null) D.specs.forEach((sp, i) => out.push({ key:'s' + i, label:sp.name, cost:sp.cost, desc:sp.desc, onPick:buy(sp.cost, () => { t.spec = i; this.refreshHp(t); }) }));
+    else if (t.ult == null) this.ultsFor(t).forEach((u, i) => out.push({ key:'u' + i, label:u.name, cost:u.cost, desc:u.desc, onPick:buy(u.cost, () => { t.ult = i; this.refreshHp(t); this.float(t.gx * Component.CELL, t.gy * Component.CELL, u.name + '!', '#8E4585', 2, 16); }) }));
+    else out.push({ key:'max', label:'Fully grown', cost:'—', desc:'There is nothing left to do but admire it.', onPick:() => {} });
+    const spent = this.spentOn(t), rate = this.refundRate(t);
+    out.push({ key:'sell', label:'Pull it up', cost:'+' + Math.floor(spent * rate),
+      desc: rate >= 1 ? 'Just planted — the full amount comes straight back.' : 'Return most of the outlay. No hard feelings.',
+      onPick:() => this.sell(t), sell:true });
+    return out;
+  }
+
+  // ---------- render values ----------
+  renderVals() {
+    const s = this.save || { xp:0, ach:{}, won:{}, stats:{}, run:null, best:{} };
+    const screen = this.state.screen;
+    const T = Component.TOWERS;
+    const achCount = Object.keys(s.ach).filter(k => s.ach[k]).length;
+
+    const v = {
+      xp: s.xp,
+      unlockedCount: Component.ORDER.filter(k => this.unlocked(k)).length,
+      achCount,
+      muteLabel: s.muted ? 'Sound off' : 'Sound on',
+      toggleMute: () => { s.muted = !s.muted; this.persist(); this.forceUpdate(); },
+      isMenu: screen === 'menu', isMaps: screen === 'maps', isGame: screen === 'game',
+      narrowGame: screen === 'game' && !!this.narrow, wideGame: screen === 'game' && !this.narrow,
+      isAch: screen === 'ach', isStats: screen === 'stats', isHelp: screen === 'help',
+      goMenu: () => this.setState({ screen:'menu' }),
+      goMaps: () => this.setState({ screen:'maps' }),
+      goAch: () => this.setState({ screen:'ach' }),
+      goHelp: () => this.setState({ screen:'help' }),
+      hasSave: !!s.run,
+      saveLabel: s.run ? ((Component.MAPS.find(m => m.id === s.run.id) || {}).name + ' w' + s.run.wave) : '',
+      resumeRun: () => { const r = s.run; if (r) this.startMap(r.id, r); },
+      canvasRef: this.canvasRef || (this.canvasRef = React.createRef()),
+      cropRoster: Component.ORDER.map(k => ({
+        key:k, name:T[k].name, flavor:T[k].flavor, color: this.unlocked(k) ? T[k].color : 'rgba(36,59,42,0.2)',
+        status: this.unlocked(k) ? 'Unlocked · ' + T[k].cost + 'g' : this.lockLabel(k)
+      })),
+      mapCards: Component.MAPS.map(m => {
+        const open = !m.req || m.req.split('|').some(r => s.won[r]);
+        const tint = { seedtray:'#7FBF3F', herb:'#2FA98B', coldframe:'#4E9FC4', slabs:'#8A8F98', drystone:'#B08A50',
+          compost:'#E07B2E', rockery:'#C03A2B', waterbutt:'#4E7FBF', greenhouse:'#9B4A9E' }[m.id];
+        return {
+          key:m.id, name:m.name, tier:m.tier, color: open ? tint : 'rgba(36,59,42,0.18)', blurb: open ? m.blurb : 'Locked. Clear an earlier plot first.',
+          footer: open ? (s.won[m.id] ? 'Cleared · best ' + (s.best[m.id] || 0) : (m.waves > 900 ? 'Endless' : m.waves + ' waves')) : 'Locked',
+          onPick: open ? () => this.startMap(m.id) : () => {}
+        };
+      }),
+      achCards: Component.ACHS.map(a => {
+        const got = !!s.ach[a.id];
+        return { key:a.id, name:a.name, desc:a.desc, xp:a.xp,
+          bg: got ? '#243B2A' : '#FFFCF1', fg: got ? '#FDF5E0' : '#243B2A',
+          prog: got ? 'Earned' : (a.goal ? (s.stats[a.stat] || 0) + ' / ' + a.goal : 'Not yet') };
+      })
+    };
+
+    if (screen === 'game' && this.map) {
+      const sel = this.sel;
+      const cv = this.canvasRef && this.canvasRef.current;
+      if (cv && !cv._wired) {
+        cv._wired = true;
+        cv.addEventListener('mousemove', this.onMove);
+        cv.addEventListener('click', this.onClick);
+        cv.addEventListener('mouseleave', () => { this.hoverCell = null; });
+      }
+      const bonus = Math.max(0, Math.floor(this.betweenT * 3));
+      Object.assign(v, {
+        mapName: this.map.name,
+        gold: this.gold, lives: Math.max(0, this.lives),
+        livesColor: this.lives <= 5 ? '#C9762F' : '#243B2A',
+        waveLabel: this.map.waves > 900 ? String(this.wave) : this.wave + '/' + this.map.waves,
+        ticker: this.blocked ? 'The route is sealed — they are eating your plants.' : this.ticker,
+        flavorText: this.flavor || 'Hover a crop to read about it.',
+        clearHover: () => { this.flavor = ''; this.forceUpdate(); },
+        waveBtnLabel: (this.spawnQueue.length || this.enemies.length)
+          ? 'Wave ' + this.wave + ' in progress'
+          : (this.wave === 0 ? 'Send the first wave' : 'Send wave ' + (this.wave + 1) + (bonus > 0 ? '  ·  +' + bonus + 'g' : '')),
+        callWave: () => this.callWave(),
+        quitRun: () => { this.snapshot(); this.running = false; this.paused = false; this.setState({ screen:'menu' }); },
+        pauseLabel: this.paused ? 'Resume' : 'Pause',
+        pauseBg: this.paused ? '#8E4585' : 'transparent',
+        pauseFg: this.paused ? '#FDF5E0' : '#243B2A',
+        togglePause: () => this.togglePause(),
+        speeds: [1, 2, 3].map(n => ({ key:n, label:n + '×',
+          bg: this.speed === n ? '#243B2A' : 'transparent', fg: this.speed === n ? '#FDF5E0' : '#243B2A',
+          onPick: () => { this.speed = n; this.forceUpdate(); } })),
+        palette: Component.ORDER.map(k => {
+          const D = T[k], open = this.unlocked(k);
+          return { key:k, name:D.name, role: open ? D.role : this.lockLabel(k), color: open ? D.color : 'rgba(36,59,42,0.2)',
+            cost: open ? D.cost + 'g' : '—',
+            bg: this.placing === k ? '#243B2A' : (open ? '#FFFCF1' : 'rgba(36,59,42,0.06)'),
+            fg: this.placing === k ? '#FDF5E0' : (open ? '#243B2A' : 'rgba(36,59,42,0.45)'),
+            onHover: () => { this.flavor = open ? D.flavor : this.lockNote(k); this.forceUpdate(); },
+            onPick: () => { if (!open) { this.flavor = this.lockNote(k); } else { this.placing = this.placing === k ? null : k; this.sel = null; } this.forceUpdate(); } };
+        }),
+        hasSel: !!sel, noSel: !sel,
+        nextWaveDesc: this.waveDesc(this.wave + 1)
+      });
+      if (sel) {
+        const st = this.effStats(sel);
+        v.selName = this.towerLabel(sel); v.selColor = st.tint || T[sel.type].color;
+        v.selRank = 'Rank ' + (1 + (sel.level >= 2 ? 1 : 0) + (sel.spec != null ? 1 : 0) + (sel.ult != null ? 1 : 0)) + ' · ' + st.baseName;
+        const extra = st.chain ? 'chain ' + st.chain
+          : st.income ? st.income + 'g/wave'
+          : st.buff ? Math.round((1 - st.buff) * 100) + '% haste'
+          : st.bounty ? st.bounty + 'g/kill'
+          : st.shred ? 'shred ' + st.shred
+          : st.root ? 'root ' + st.root.toFixed(1) + 's'
+          : st.splash ? 'splash'
+          : st.slow ? Math.round(st.slow * 100) + '% slow'
+          : st.dot ? 'poison'
+          : st.pierce ? 'pierce ' + st.pierce : '—';
+        v.selStats = [
+          { key:'d', k:'Damage', v: st.support && !st.dmg ? '—' : (st.aura && st.dot ? st.dot + '/s' : Math.round(st.dmg || st.dot || 0)) },
+          { key:'r', k:'Range', v: st.global ? 'all' : st.range.toFixed(1) },
+          { key:'s', k:'Rate', v: st.aura ? 'aura' : (st.support && !st.dmg ? '—' : (st.rate ? st.rate.toFixed(2) + 's' : '—')) },
+          { key:'x', k:'Extra', v: extra },
+          { key:'dd', k:'Dealt', v: Math.round(sel.dealt || 0) },
+          { key:'kk', k:'Kills', v: sel.kills || 0 }
+        ];
+        const priNames = ['Shed', 'Back', 'Big', 'Near'];
+        const priNotes = ['whatever is closest to the shed', 'whatever is furthest from the shed', 'whatever has the most life left', 'whatever is nearest this plant'];
+        v.selPri = priNames.map((label, i) => ({
+          key:i, label,
+          bg: (sel.pri || 0) === i ? '#243B2A' : '#FFFCF1',
+          fg: (sel.pri || 0) === i ? '#FDF5E0' : '#243B2A',
+          onPick: () => { sel.pri = i; this.snapshot(); this.forceUpdate(); }
+        }));
+        v.selPriNote = priNotes[sel.pri || 0];
+        v.selFlavor = st.flavor || T[sel.type].flavor;
+        v.selOptions = this.optionsFor(sel).map(o => Object.assign({}, o, {
+          bg: o.sell ? 'rgba(201,118,47,0.09)' : '#FFFCF1', fg:'#243B2A'
+        }));
+      }
+    }
+
+    if (screen === 'stats' && this.map) {
+      v.statsTitle = this.won ? 'The plot holds.' : 'The allotment is lost.';
+      v.statsSub = this.map.name + (this.won ? ' — cleared in ' + Math.floor(this.elapsed / 60) + 'm ' + Math.floor(this.elapsed % 60) + 's' : ' — wave ' + this.wave + ' undid you');
+      v.statRows = [
+        { key:1, k:'Score', v:this.lastScore },
+        { key:2, k:'Best here', v:s.best[this.map.id] || 0 },
+        { key:3, k:'Pests squashed', v:this.runKills },
+        { key:4, k:'Leaks', v:this.leaked },
+        { key:5, k:'Gold left', v:this.gold },
+        { key:6, k:'Total XP', v:s.xp }
+      ];
+      v.hasNewBadges = (this.newBadges || []).length > 0;
+      v.newBadgeList = (this.newBadges || []).join(' · ');
+      v.replayMap = () => this.startMap(this.map.id);
+    }
+    return v;
+  }
+}
+</script>
+</body>
+</html>
